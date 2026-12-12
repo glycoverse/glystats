@@ -1,9 +1,8 @@
 test_that("gly_ttest works with t-test method", {
-  # Use test_gp_exp and filter to 2 groups for t-test
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se() # Use smaller subset for faster testing
+  # Use test_gp_se and filter to 2 groups for t-test
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   # Run DEA with t-test
   result <- suppressMessages(gly_ttest(exp_2group))
@@ -29,12 +28,12 @@ test_that("gly_ttest works with t-test method", {
 })
 
 test_that("gly_ttest assigns NA for failed variables", {
-  # Use test_gp_exp and filter to 2 groups for t-test
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 10)
-  exp_2group$expr_mat[1:3, ] <- NA # This will lead to stats::t.test() failing
-  na_vars <- exp_2group$var_info$variable[1:3]
+  # Use test_gp_se and filter to 2 groups for t-test
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 10)
+  SummarizedExperiment::assay(exp_2group)[1:3, ] <- NA # This will lead to stats::t.test() failing
+  na_vars <- rownames(exp_2group)[1:3]
 
   # Run DEA with t-test
   expect_warning(result <- suppressMessages(gly_ttest(exp_2group)))
@@ -44,17 +43,16 @@ test_that("gly_ttest assigns NA for failed variables", {
   expect_true(all(is.na(main_test_raw[na_vars])))
   main_test_tidy <- result$tidy_result
   p_values <- main_test_tidy |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(p_val)
   expect_true(all(is.na(p_values)))
 })
 
 test_that("gly_wilcox works with wilcoxon method", {
-  # Use test_gp_exp and filter to 2 groups for wilcoxon test
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("M", "Y")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se() # Use smaller subset for faster testing
+  # Use test_gp_se and filter to 2 groups for wilcoxon test
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("M", "Y")) |>
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   # Run DEA with wilcoxon test
   result <- suppressMessages(suppressWarnings(gly_wilcox(exp_2group)))
@@ -366,18 +364,18 @@ test_that(".analyze_wilcox returns rank-biserial correlation in effect_size", {
 })
 
 test_that("gly_ttest and gly_wilcox basic functionality works", {
-  # Test both methods work with test_gp_exp
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5) # Use very small subset
+  # Test both methods work with test_gp_se
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5) # Use very small subset
 
   # 2-group methods
-  exp_2group <- exp_small |> glyexp::filter_obs(group %in% c("C", "H"))
+  exp_2group <- exp_small |> glyexp::filter_col(group %in% c("C", "H"))
   expect_no_error(suppressMessages(gly_ttest(exp_2group)))
   expect_no_error(suppressMessages(suppressWarnings(gly_wilcox(exp_2group))))
 })
 
 test_that("gly_ttest and gly_wilcox error handling", {
-  # Use test_gp_exp for error testing
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se for error testing
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5)
 
   # Test various error conditions - group column not found
   expect_error(
@@ -391,15 +389,15 @@ test_that("gly_ttest and gly_wilcox error handling", {
 })
 
 test_that("gly_ttest and gly_wilcox group validation", {
-  # Test with 3 groups (using C, H, M from test_gp_exp)
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 5)
+  # Test with 3 groups (using C, H, M from test_gp_se)
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test with 1 group
-  exp_1group <- test_gp_exp |>
-    glyexp::filter_obs(group == "C") |>
-    glyexp::slice_sample_var(n = 5)
+  exp_1group <- test_gp_se |>
+    glyexp::filter_col(group == "C") |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test 3 groups with 2-group methods
   expect_error(suppressMessages(gly_ttest(exp_3group)), "exactly 2 levels")
@@ -411,10 +409,10 @@ test_that("gly_ttest and gly_wilcox group validation", {
 })
 
 test_that("gly_ttest ref_group parameter works", {
-  # Use test_gp_exp and filter to 2 groups for t-test
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se and filter to 2 groups for t-test
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test with default (no ref_group)
   result_default <- suppressMessages(gly_ttest(exp_2group))
@@ -445,10 +443,10 @@ test_that("gly_ttest ref_group parameter works", {
 })
 
 test_that("gly_wilcox ref_group parameter works", {
-  # Use test_gp_exp and filter to 2 groups for wilcoxon test
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("M", "Y")) |>
-    glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se and filter to 2 groups for wilcoxon test
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("M", "Y")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test with default (no ref_group)
   result_default <- suppressMessages(suppressWarnings(gly_wilcox(exp_2group)))

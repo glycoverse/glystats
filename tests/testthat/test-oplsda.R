@@ -111,9 +111,9 @@ test_that("gly_oplsda correctly handles orthogonal loadings and scores", {
   # Create a small dataset that allows orthogonal components
   # Use 2 variables with 12 samples to ensure we can force orthogonal components
   suppressMessages({
-    small_exp <- test_gp_exp |>
-      glyexp::slice_head_var(n = 2) |>
-      glyexp::mutate_obs(
+    small_exp <- test_gp_se |>
+      glyexp::slice_head_row(n = 2) |>
+      glyexp::mutate_col(
         group = dplyr::if_else(group %in% c("H", "M"), "control", "case")
       )
   })
@@ -184,9 +184,9 @@ test_that("gly_oplsda orthogonal components regression test", {
   # This test specifically prevents regression of the bug where orthogonal loadings
   # were not included in the variables tibble
   suppressMessages({
-    small_exp <- test_gp_exp |>
-      glyexp::slice_head_var(n = 2) |>
-      glyexp::mutate_obs(
+    small_exp <- test_gp_se |>
+      glyexp::slice_head_row(n = 2) |>
+      glyexp::mutate_col(
         group = dplyr::if_else(group %in% c("H", "M"), "control", "case")
       )
   })
@@ -260,7 +260,7 @@ test_that("gly_oplsda validates inputs", {
 
   # Test multi-group data (should fail at group validation before Topliss ratio)
   expect_error(
-    suppressMessages(gly_oplsda(test_gp_exp)),
+    suppressMessages(gly_oplsda(test_gp_se)),
     "group must have exactly 2 levels for"
   )
 

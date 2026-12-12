@@ -1,9 +1,19 @@
 # glystats (development version)
 
+## Breaking changes
+
+* Statistical analyses and `filter_sig_vars()` no longer accept `glyexp::experiment()` objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and sample IDs in new results. (#41)
+
+## New features
+
 * New `gly_ebam()` compares two independent groups using signed EBAM scores, posterior probabilities of differential abundance, and permutation FDR for each posterior threshold. (#40)
 * New `gly_sam()` compares two independent groups using signed SAM scores, reports permutation FDR across thresholds, and retains excluded features with their reasons. (#39)
 * New `gly_som()` maps glycan or sample abundance profiles to a self-organizing grid and reports unit assignments, distances, and excluded profiles. (#38)
 * New `gly_pattern_hunter()` finds variables that follow or oppose a named group template using sample-level Pearson, Spearman, or Kendall correlations and reports multiple-testing-adjusted p-values. (#37)
+
+## Bug fixes
+
+* `filter_sig_vars()` now applies the default twofold cutoff to `GlycoproteomicSE` comparisons with available fold changes even when `exp_type` is absent. Set `fc_cutoff = NULL` for significance-only filtering. (#41)
 
 # glystats 0.15.1
 

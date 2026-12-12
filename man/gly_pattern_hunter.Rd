@@ -47,7 +47,7 @@ A \code{glystats_pattern_hunter_res} object inheriting from
 \code{glystats_res}. \code{\link[=get_tidy_result]{get_tidy_result()}} returns one row per input variable
 in assay order.
 \itemize{
-\item \code{.variable} gives the SE variable ID (\code{variable} for legacy inputs).
+\item \code{.variable} gives the SE variable ID.
 \item \code{cor} is the signed correlation coefficient.
 \item \code{n_samples}, \code{n_groups}, and \code{n_scores} count the finite samples,
 represented groups, and distinct template scores for the variable.

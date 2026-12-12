@@ -1,8 +1,7 @@
 test_that("gly_cor basic functionality works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6) |>
-    as_test_se()
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   result <- suppressMessages(gly_cor(exp_subset))
 
@@ -42,22 +41,22 @@ test_that("gly_cor basic functionality works", {
 })
 
 test_that("gly_cor on parameter works correctly", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 6) |> # Need >4 variables for sample correlation
-    glyexp::slice_sample_obs(n = 6) # Need >4 samples for variable correlation
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 6) |> # Need >4 variables for sample correlation
+    glyexp::slice_sample_col(n = 6) # Need >4 samples for variable correlation
 
   # Test correlating variables (default)
   result_var <- suppressMessages(gly_cor(exp_subset, on = "variable"))
   expect_s3_class(result_var, "glystats_cor_res")
-  expect_true("variable1" %in% colnames(result_var$tidy_result))
-  expect_true("variable2" %in% colnames(result_var$tidy_result))
+  expect_true(".variable1" %in% colnames(result_var$tidy_result))
+  expect_true(".variable2" %in% colnames(result_var$tidy_result))
   expect_equal(nrow(result_var$tidy_result), 6 * 5 / 2) # 6 choose 2
 
   # Test correlating samples
   result_sample <- suppressMessages(gly_cor(exp_subset, on = "sample"))
   expect_s3_class(result_sample, "glystats_cor_res")
-  expect_true("sample1" %in% colnames(result_sample$tidy_result))
-  expect_true("sample2" %in% colnames(result_sample$tidy_result))
+  expect_true(".sample1" %in% colnames(result_sample$tidy_result))
+  expect_true(".sample2" %in% colnames(result_sample$tidy_result))
   expect_equal(nrow(result_sample$tidy_result), 6 * 5 / 2) # 6 choose 2
 
   # Results should be different
@@ -68,9 +67,9 @@ test_that("gly_cor on parameter works correctly", {
 })
 
 test_that("gly_cor works with different correlation methods", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 4) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 4) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test different correlation methods
   methods <- c("pearson", "spearman")
@@ -84,9 +83,9 @@ test_that("gly_cor works with different correlation methods", {
 })
 
 test_that("gly_cor p_adj_method parameter works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 4) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 4) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test with p-value adjustment
   result_adj <- suppressMessages(gly_cor(exp_subset, p_adj_method = "BH"))
@@ -99,9 +98,9 @@ test_that("gly_cor p_adj_method parameter works", {
 })
 
 test_that("gly_cor raw_result contains expected structure", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 4) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 4) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test that raw_result is included in the output
   result <- suppressMessages(gly_cor(exp_subset))
@@ -118,9 +117,9 @@ test_that("gly_cor raw_result contains expected structure", {
 
 test_that("gly_cor handles edge cases", {
   # Test with minimal data (3 variables, 6 observations - Hmisc::rcorr requires >4 observations)
-  exp_minimal <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 3) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_minimal <- test_gp_se |>
+    glyexp::slice_sample_row(n = 3) |>
+    glyexp::slice_sample_col(n = 6)
 
   result <- suppressMessages(gly_cor(exp_minimal))
 
@@ -130,9 +129,9 @@ test_that("gly_cor handles edge cases", {
 })
 
 test_that("gly_cor input validation works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 4) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 4) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test invalid inputs
   expect_error(gly_cor("not_an_experiment"))
@@ -142,9 +141,9 @@ test_that("gly_cor input validation works", {
 })
 
 test_that("gly_cor produces consistent results", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 4) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 4) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Run the same analysis twice
   result1 <- suppressMessages(gly_cor(exp_subset))

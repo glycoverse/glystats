@@ -1,9 +1,8 @@
 test_that("gly_anova works with anova method", {
-  # Use test_gp_exp with 3 groups for ANOVA
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se()
+  # Use test_gp_se with 3 groups for ANOVA
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 10)
 
   # Run DEA with ANOVA
   result <- suppressMessages(gly_anova(exp_3group))
@@ -57,7 +56,7 @@ test_that("gly_anova comparison direction is correct for 2 groups", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_anova
   result <- suppressMessages(gly_anova(exp))
@@ -88,7 +87,7 @@ test_that("gly_anova comparison direction is correct for 3 groups", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_anova
   result <- suppressMessages(gly_anova(exp))
@@ -167,7 +166,7 @@ test_that("gly_kruskal comparison direction is correct for 2 groups", {
   expr_mat <- matrix(1:20, nrow = 1, byrow = TRUE)
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_kruskal
   result <- suppressMessages(gly_kruskal(exp))
@@ -190,7 +189,7 @@ test_that("gly_kruskal comparison direction is correct for 3 groups", {
   expr_mat <- matrix(1:30, nrow = 1, byrow = TRUE)
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_kruskal
   result <- suppressMessages(gly_kruskal(exp))
@@ -218,7 +217,7 @@ test_that("gly_anova raw post-hoc uses test-minus-reference direction", {
   expr_mat <- matrix(1:30, nrow = 1, byrow = TRUE)
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   result <- suppressMessages(gly_anova(exp))
   raw_post_hoc <- result$raw_result$post_hoc_test[[1]]$group
@@ -239,7 +238,7 @@ test_that("gly_kruskal raw post-hoc uses test-minus-reference direction", {
   expr_mat_2 <- matrix(1:20, nrow = 1, byrow = TRUE)
   colnames(expr_mat_2) <- sample_info_2$sample
   rownames(expr_mat_2) <- var_info$variable
-  exp_2 <- glyexp::experiment(expr_mat_2, sample_info_2, var_info, "others")
+  exp_2 <- test_se(expr_mat_2, sample_info_2, var_info)
 
   result_2 <- suppressMessages(gly_kruskal(exp_2))
   raw_post_hoc_2 <- result_2$raw_result$post_hoc_test[[1]]$res
@@ -253,7 +252,7 @@ test_that("gly_kruskal raw post-hoc uses test-minus-reference direction", {
   expr_mat_3 <- matrix(1:30, nrow = 1, byrow = TRUE)
   colnames(expr_mat_3) <- sample_info_3$sample
   rownames(expr_mat_3) <- var_info$variable
-  exp_3 <- glyexp::experiment(expr_mat_3, sample_info_3, var_info, "others")
+  exp_3 <- test_se(expr_mat_3, sample_info_3, var_info)
 
   result_3 <- suppressMessages(gly_kruskal(exp_3))
   raw_post_hoc_3 <- result_3$raw_result$post_hoc_test[[1]]$res
@@ -263,12 +262,11 @@ test_that("gly_kruskal raw post-hoc uses test-minus-reference direction", {
 })
 
 test_that("gly_anova assigns NA for failed variables", {
-  # Use test_gp_exp with 3 groups for ANOVA
+  # Use test_gp_se with 3 groups for ANOVA
   # The first three variables are set to NA
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se()
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 10)
   SummarizedExperiment::assay(exp_3group)[1:3, ] <- NA
   na_vars <- rownames(exp_3group)[1:3]
 
@@ -286,10 +284,10 @@ test_that("gly_anova assigns NA for failed variables", {
 })
 
 test_that("gly_kruskal works with kruskal method", {
-  # Use test_gp_exp with 3 groups for Kruskal-Wallis test
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 10)
+  # Use test_gp_se with 3 groups for Kruskal-Wallis test
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 10)
 
   # Run DEA with Kruskal-Wallis test
   result <- suppressMessages(gly_kruskal(exp_3group))
@@ -299,7 +297,7 @@ test_that("gly_kruskal works with kruskal method", {
   expect_s3_class(result, c("glystats_kruskal_res", "glystats_res"))
   expect_named(
     result,
-    c("tidy_result", "raw_result", "meta_data", "preprocessing")
+    c("tidy_result", "raw_result", "meta_data", "preprocessing", "identifiers")
   )
 
   # Test tidy_result structure
@@ -321,7 +319,7 @@ test_that("gly_kruskal works with kruskal method", {
   post_hoc_test <- result$tidy_result$post_hoc_test
   expect_true(tibble::is_tibble(post_hoc_test))
   expect_true(all(
-    c("variable", "ref_group", "test_group", "p_val", "p_adj", "log2fc") %in%
+    c(".variable", "ref_group", "test_group", "p_val", "p_adj", "log2fc") %in%
       colnames(post_hoc_test)
   ))
 
@@ -331,8 +329,8 @@ test_that("gly_kruskal works with kruskal method", {
 })
 
 test_that("gly_anova and gly_kruskal basic functionality works", {
-  # Test multi-group methods work with test_gp_exp
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5) # Use very small subset
+  # Test multi-group methods work with test_gp_se
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5) # Use very small subset
 
   # Multi-group methods
   expect_no_error(suppressMessages(gly_anova(exp_small)))
@@ -340,8 +338,8 @@ test_that("gly_anova and gly_kruskal basic functionality works", {
 })
 
 test_that("gly_anova and gly_kruskal error handling", {
-  # Use test_gp_exp for error testing
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se for error testing
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5)
 
   # Test various error conditions - group column not found
   expect_error(
@@ -355,15 +353,15 @@ test_that("gly_anova and gly_kruskal error handling", {
 })
 
 test_that("gly_anova and gly_kruskal group validation", {
-  # Test with 3 groups (using C, H, M from test_gp_exp)
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 5)
+  # Test with 3 groups (using C, H, M from test_gp_se)
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test with 1 group
-  exp_1group <- test_gp_exp |>
-    glyexp::filter_obs(group == "C") |>
-    glyexp::slice_sample_var(n = 5)
+  exp_1group <- test_gp_se |>
+    glyexp::filter_col(group == "C") |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test 3 groups with multi-group methods (should work)
   expect_no_error(suppressMessages(gly_anova(exp_3group)))
@@ -573,7 +571,7 @@ test_that("Kruskal post-hoc tests use the groups observed for each feature", {
 
 test_that("post_hoc_test should not contain NA rows when add_info is TRUE", {
   # Run ANOVA with add_info = TRUE (default)
-  result <- suppressMessages(gly_anova(test_gp_exp))
+  result <- suppressMessages(gly_anova(test_gp_se))
 
   post_hoc_test <- result$tidy_result$post_hoc_test
 
@@ -595,11 +593,11 @@ test_that("post_hoc_test should not contain NA rows when add_info is TRUE", {
 
   # Verify that post_hoc_test only contains variables from main_test that are significant
   main_test <- result$tidy_result$main_test
-  sig_vars <- main_test$variable[main_test$p_adj < 0.05]
+  sig_vars <- main_test$.variable[main_test$p_adj < 0.05]
 
   # All variables in post_hoc_test should be significant in main_test
   expect_true(
-    all(post_hoc_test$variable %in% sig_vars),
+    all(post_hoc_test$.variable %in% sig_vars),
     info = "All variables in post_hoc_test should have significant main effects"
   )
 })

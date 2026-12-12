@@ -105,7 +105,7 @@ test_that(".analyze_pca handles all constant columns", {
   )
 })
 
-test_that("gly_pca keeps experiment compatibility", {
+test_that("gly_pca preserves custom SE metadata", {
   # Create a simple experiment with metadata
   expr_mat <- matrix(runif(20), nrow = 5, ncol = 4)
   colnames(expr_mat) <- c("S1", "S2", "S3", "S4")
@@ -121,12 +121,11 @@ test_that("gly_pca keeps experiment compatibility", {
     var_type = c("A", "B", "C", "D", "E")
   )
 
-  exp <- glyexp::experiment(
+  exp <- test_se(
     expr_mat,
     sample_info,
     var_info,
-    exp_type = "others",
-    custom_field = "test_value"
+    metadata = list(exp_type = "others", custom_field = "test_value")
   )
 
   result <- gly_pca(exp)

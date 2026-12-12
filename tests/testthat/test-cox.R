@@ -22,13 +22,7 @@ test_that("gly_cox works with basic survival data", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  ) |>
-    as_test_se()
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Test gly_cox function
   result <- suppressMessages(gly_cox(exp))
@@ -85,12 +79,7 @@ test_that("gly_cox assigns NA for failed variables", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Run DEA with cox test
   expect_warning(result <- suppressMessages(gly_cox(exp)))
@@ -98,7 +87,7 @@ test_that("gly_cox assigns NA for failed variables", {
   # Test results
   expect_true(all(is.na(result$raw_result[na_vars])))
   p_values <- result$tidy_result |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(p_val)
   expect_true(all(is.na(p_values)))
 })
@@ -157,12 +146,7 @@ test_that("gly_cox returns list with tidy and raw results", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Test gly_cox function
   result <- suppressMessages(gly_cox(exp))
@@ -208,12 +192,7 @@ test_that("gly_cox add_info parameter works", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Test add_info = TRUE (default)
   result_with_info <- suppressMessages(gly_cox(exp, add_info = TRUE))
@@ -249,12 +228,7 @@ test_that("gly_cox custom time and event columns work", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Test with custom column names
   result <- suppressMessages(gly_cox(
@@ -297,12 +271,7 @@ test_that("gly_cox p-value adjustment methods work", {
   )
 
   # Create experiment object
-  exp <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Test different p-value adjustment methods
   result_bh <- suppressMessages(gly_cox(exp, p_adj_method = "BH"))
@@ -352,12 +321,7 @@ test_that("gly_cox error handling works", {
   )
 
   # Test error when time column doesn't exist
-  exp_no_time <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info_no_surv,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp_no_time <- test_se(expr_mat, sample_info_no_surv, var_info)
 
   expect_error(
     suppressMessages(gly_cox(exp_no_time)),
@@ -371,12 +335,7 @@ test_that("gly_cox error handling works", {
   )
 
   # Test error with invalid p_adj_method
-  exp_valid <- glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info_with_surv,
-    var_info = var_info,
-    exp_type = "others"
-  )
+  exp_valid <- test_se(expr_mat, sample_info_with_surv, var_info)
 
   expect_error(
     suppressMessages(.analyze_cox(
@@ -389,15 +348,15 @@ test_that("gly_cox error handling works", {
   )
 })
 
-test_that("gly_cox works with test_gp_exp data", {
-  # Create survival data for test_gp_exp
+test_that("gly_cox works with test_gp_se data", {
+  # Create survival data for test_gp_se
   set.seed(42)
 
   # Use a small subset for faster testing
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 10)
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 10)
 
   # Add survival data to sample_info
-  sample_info <- glyexp::get_sample_info(exp_small)
+  sample_info <- tibble::as_tibble(SummarizedExperiment::colData(exp_small))
   n_samples <- nrow(sample_info)
 
   # Create realistic survival data based on groups
@@ -419,13 +378,11 @@ test_that("gly_cox works with test_gp_exp data", {
     dplyr::select(-base_hazard)
 
   # Update experiment with survival data
-  exp_with_survival <- suppressMessages(glyexp::experiment(
-    expr_mat = glyexp::get_expr_mat(exp_small),
-    sample_info = survival_data,
-    var_info = glyexp::get_var_info(exp_small),
-    exp_type = glyexp::get_exp_type(exp_small),
-    glycan_type = glyexp::get_glycan_type(exp_small)
-  ))
+  exp_with_survival <- exp_small
+  SummarizedExperiment::colData(exp_with_survival) <- S4Vectors::DataFrame(
+    survival_data,
+    row.names = colnames(exp_small)
+  )
 
   # Test gly_cox function
   result <- suppressMessages(gly_cox(exp_with_survival))

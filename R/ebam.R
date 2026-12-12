@@ -46,7 +46,7 @@
 #' @returns A `glystats_ebam_res` object inheriting from `glystats_res`.
 #'   [get_tidy_result()] returns one row per input feature in assay order.
 #'
-#'   * `.variable` gives the SE feature ID (`variable` for legacy experiments).
+#'   * `.variable` gives the SE feature ID.
 #'     `ref_group` and `test_group` identify the comparison.
 #'   * `z` is the signed EBAM score, `posterior` is the estimated probability
 #'     of differential abundance, and `local_fdr = 1 - posterior` is the

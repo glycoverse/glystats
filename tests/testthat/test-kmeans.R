@@ -1,9 +1,8 @@
 test_that("gly_kmeans works with basic parameters", {
   # Use a subset of test data for faster testing
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 10) |>
-    glyexp::slice_sample_obs(n = 8) |>
-    as_test_se()
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 10) |>
+    glyexp::slice_sample_col(n = 8)
 
   result <- suppressMessages(gly_kmeans(exp_subset))
 
@@ -59,9 +58,9 @@ test_that(".analyze_kmeans works correctly", {
 
 test_that("gly_kmeans works with on='sample'", {
   # Use a subset of test data for faster testing
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 10) |>
-    glyexp::slice_sample_obs(n = 8)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 10) |>
+    glyexp::slice_sample_col(n = 8)
 
   result <- suppressMessages(gly_kmeans(exp_subset, on = "sample"))
 
@@ -72,7 +71,7 @@ test_that("gly_kmeans works with on='sample'", {
 
   # Check tidy_result structure (should cluster samples)
   expect_s3_class(result$tidy_result, "tbl_df")
-  expect_true("sample" %in% colnames(result$tidy_result))
+  expect_true(".sample" %in% colnames(result$tidy_result))
   expect_true("cluster" %in% colnames(result$tidy_result))
   expect_equal(nrow(result$tidy_result), 8)
 
@@ -82,9 +81,9 @@ test_that("gly_kmeans works with on='sample'", {
 
 test_that("gly_kmeans add_info parameter works", {
   # Use a subset of test data for faster testing
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 10) |>
-    glyexp::slice_sample_obs(n = 8)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 10) |>
+    glyexp::slice_sample_col(n = 8)
 
   # Test with add_info = TRUE (default)
   result_with_info <- suppressMessages(gly_kmeans(exp_subset, add_info = TRUE))

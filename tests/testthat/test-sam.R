@@ -336,25 +336,16 @@ test_that("SAM accepts a real GlycomicSE and respects its abundance scale", {
   expect_equal(native$thresholds, res$thresholds)
 })
 
-test_that("SAM aligns legacy sample metadata by its sample ID", {
+test_that("SAM uses colData order even when sample annotations disagree", {
   skip_if_not_installed("siggenes")
-  withr::local_options(list(lifecycle_verbosity = "quiet"))
   se <- sam_test_se(12, 3, 3)
-  mat <- SummarizedExperiment::assay(se)
-  legacy <- suppressWarnings(glyexp::experiment(
-    mat,
-    tibble::tibble(sample = colnames(mat), label = se$group),
-    tibble::tibble(variable = rownames(mat)),
-    "others"
-  ))
-  legacy$sample_info <- legacy$sample_info[rev(seq_len(ncol(mat))), ]
-  a <- gly_sam(legacy, group_col = "label", log_transform = FALSE, s0 = 0.5)
-  b <- gly_sam(se, s0 = 0.5)
-  expect_identical(get_tidy_result(a)$variable, get_tidy_result(b)$.variable)
-  expect_equal(get_tidy_result(a)$d, get_tidy_result(b)$d)
-  legacy$sample_info$sample[1] <- "unknown"
-  expect_error(
-    gly_sam(legacy, group_col = "label", s0 = 1),
-    "match the assay columns"
+  reference <- gly_sam(se, s0 = 0.5)
+  se$sample <- rev(colnames(se))
+  se$label <- se$group
+  result <- gly_sam(se, group_col = "label", s0 = 0.5)
+  expect_identical(
+    get_tidy_result(result)$.variable,
+    get_tidy_result(reference)$.variable
   )
+  expect_equal(get_tidy_result(result)$d, get_tidy_result(reference)$d)
 })

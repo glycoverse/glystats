@@ -21,7 +21,7 @@ test_that("analysis functions reject matrix inputs", {
 })
 
 test_that("analysis functions support SummarizedExperiment natively", {
-  se <- glyexp::as_glycoproteomic_se(test_gp_exp)
+  se <- test_gp_se
   two_group_se <- se[, SummarizedExperiment::colData(se)$group %in% c("C", "H")]
 
   pca_result <- gly_pca(se)

@@ -107,7 +107,9 @@ If you insist to use it, please set \code{p_adj_cutoff} to NULL.}
 For example, \code{2} means fold change > 2 or < 1/2.
 Explicit \code{NULL} disables fold-change filtering for every scale. When omitted,
 the default is \code{2} for glycoproteomics comparisons with available fold changes
-and \code{NULL} otherwise. For \code{"logx"} results, a non-\code{NULL} cutoff warns and is
+and \code{NULL} otherwise. When \code{metadata(exp)$exp_type} is absent, the
+\code{GlycoproteomicSE} class identifies glycoproteomics input.
+For \code{"logx"} results, a non-\code{NULL} cutoff warns and is
 ignored because original-abundance fold changes are unavailable; filtering
 uses only the selected significance cutoff. Raw-scale \code{\link[=gly_limma]{gly_limma()}} results
 and other \code{\link[=gly_linear_model]{gly_linear_model()}} results reject non-\code{NULL} cutoffs.}

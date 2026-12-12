@@ -61,7 +61,7 @@ follows \code{...}.}
 A \code{glystats_sam_res} object inheriting from \code{glystats_res}.
 \code{\link[=get_tidy_result]{get_tidy_result()}} returns one row per input feature in assay order.
 \itemize{
-\item \code{.variable} is the SE feature ID (\code{variable} for legacy experiments).
+\item \code{.variable} is the SE feature ID.
 \code{ref_group} and \code{test_group} identify the comparison.
 \item \code{d} is the signed SAM score. \code{p_val} is the backend's two-sided
 p-value from the pooled permuted scores. \code{q_value} is its feature

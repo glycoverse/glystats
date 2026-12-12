@@ -51,7 +51,7 @@
 #' @returns A `glystats_sam_res` object inheriting from `glystats_res`.
 #'   [get_tidy_result()] returns one row per input feature in assay order.
 #'
-#'   * `.variable` is the SE feature ID (`variable` for legacy experiments).
+#'   * `.variable` is the SE feature ID.
 #'     `ref_group` and `test_group` identify the comparison.
 #'   * `d` is the signed SAM score. `p_val` is the backend's two-sided
 #'     p-value from the pooled permuted scores. `q_value` is its feature
@@ -242,24 +242,6 @@ gly_sam <- function(
 .siggenes_groups <- function(exp, mat, group_col, ref_group, method) {
   info <- .get_sample_info(exp)
   checkmate::assert_matrix(mat, mode = "numeric", ncols = nrow(info))
-  if (inherits(exp, "glyexp_experiment")) {
-    ids <- as.character(info[["sample"]])
-    if (
-      !checkmate::test_character(
-        ids,
-        len = ncol(mat),
-        unique = TRUE,
-        min.chars = 1L,
-        any.missing = FALSE
-      ) ||
-        !setequal(ids, colnames(mat))
-    ) {
-      cli::cli_abort(
-        "Sample metadata IDs must match the assay columns uniquely."
-      )
-    }
-    info <- info[match(colnames(mat), ids), , drop = FALSE]
-  }
   .check_group_column_exists(info, group_col)
   groups <- .extract_groups(info, group_col)
   checkmate::assert_factor(groups, len = ncol(mat))

@@ -227,21 +227,11 @@ test_that("gly_linear_model aligns weights after removing all-NA variables", {
   ])))
 })
 
-test_that("gly_linear_model supports legacy experiments", {
-  se <- make_linear_model_exp()
-  exp <- suppressWarnings(glyexp::experiment(
-    expr_mat = SummarizedExperiment::assay(se),
-    sample_info = as.data.frame(SummarizedExperiment::colData(se)),
-    var_info = as.data.frame(SummarizedExperiment::rowData(se)),
-    exp_type = "others"
-  ))
-
-  suppressWarnings(
-    result <- suppressMessages(
-      gly_linear_model(exp, ~ treatment + age, add_info = FALSE)
-    )
+test_that("gly_linear_model checks the container before fitting", {
+  expect_error(
+    gly_linear_model(list(), ~ treatment + age),
+    "SummarizedExperiment"
   )
-  expect_s3_class(result, "glystats_linear_model_res")
 })
 
 test_that("gly_linear_model validates formulas and designs", {

@@ -59,7 +59,7 @@ follows \code{...}.}
 A \code{glystats_ebam_res} object inheriting from \code{glystats_res}.
 \code{\link[=get_tidy_result]{get_tidy_result()}} returns one row per input feature in assay order.
 \itemize{
-\item \code{.variable} gives the SE feature ID (\code{variable} for legacy experiments).
+\item \code{.variable} gives the SE feature ID.
 \code{ref_group} and \code{test_group} identify the comparison.
 \item \code{z} is the signed EBAM score, \code{posterior} is the estimated probability
 of differential abundance, and \code{local_fdr = 1 - posterior} is the
