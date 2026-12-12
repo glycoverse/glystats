@@ -2,7 +2,7 @@
 
 ## Breaking changes
 
-* Statistical analyses and `filter_sig_vars()` no longer accept `glyexp::experiment()` objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and sample IDs in new results.
+* Statistical analyses and `filter_sig_vars()` no longer accept `glyexp::experiment()` objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and sample IDs in new results. (#41)
 
 ## New features
 
