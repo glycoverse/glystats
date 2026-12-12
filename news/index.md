@@ -1,5 +1,46 @@
 # Changelog
 
+## glystats 0.16.0
+
+### Breaking changes
+
+- Statistical analyses and
+  [`filter_sig_vars()`](https://glycoverse.github.io/glystats/reference/filter_sig_vars.md)
+  no longer accept
+  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or
+  `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and
+  sample IDs in new results. (#41)
+
+### New features
+
+- New
+  [`gly_ebam()`](https://glycoverse.github.io/glystats/reference/gly_ebam.md)
+  compares two independent groups using signed EBAM scores, posterior
+  probabilities of differential abundance, and permutation FDR for each
+  posterior threshold. (#40)
+- New
+  [`gly_pattern_hunter()`](https://glycoverse.github.io/glystats/reference/gly_pattern_hunter.md)
+  finds variables that follow or oppose a named group template using
+  sample-level Pearson, Spearman, or Kendall correlations and reports
+  multiple-testing-adjusted p-values. (#37)
+- New
+  [`gly_sam()`](https://glycoverse.github.io/glystats/reference/gly_sam.md)
+  compares two independent groups using signed SAM scores, reports
+  permutation FDR across thresholds, and retains excluded features with
+  their reasons. (#39)
+- New
+  [`gly_som()`](https://glycoverse.github.io/glystats/reference/gly_som.md)
+  maps glycan or sample abundance profiles to a self-organizing grid and
+  reports unit assignments, distances, and excluded profiles. (#38)
+
+### Bug fixes
+
+- [`filter_sig_vars()`](https://glycoverse.github.io/glystats/reference/filter_sig_vars.md)
+  now applies the default twofold cutoff to `GlycoproteomicSE`
+  comparisons with available fold changes even when `exp_type` is
+  absent. Set `fc_cutoff = NULL` for significance-only filtering. (#41)
+
 ## glystats 0.15.1
 
 ### Differential tests and model fitting

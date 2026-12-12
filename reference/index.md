@@ -16,6 +16,9 @@
   : Correlation Analysis for Glycomics and Glycoproteomics Data
 - [`gly_cox()`](https://glycoverse.github.io/glystats/reference/gly_cox.md)
   : Cox Proportional Hazards Model for Survival Analysis
+- [`gly_ebam()`](https://glycoverse.github.io/glystats/reference/gly_ebam.md)
+  : Compare two independent groups by empirical Bayes analysis of
+  microarrays
 - [`gly_fold_change()`](https://glycoverse.github.io/glystats/reference/gly_fold_change.md)
   : Calculate fold change
 - [`gly_hclust()`](https://glycoverse.github.io/glystats/reference/gly_hclust.md)
@@ -32,16 +35,22 @@
   : Formula-based Linear Models
 - [`gly_oplsda()`](https://glycoverse.github.io/glystats/reference/gly_oplsda.md)
   : Orthogonal Partial Least Squares Discriminant Analysis (OPLS-DA)
+- [`gly_pattern_hunter()`](https://glycoverse.github.io/glystats/reference/gly_pattern_hunter.md)
+  : Match variables to a group template
 - [`gly_pca()`](https://glycoverse.github.io/glystats/reference/gly_pca.md)
   : Principal Component Analysis (PCA)
 - [`gly_plsda()`](https://glycoverse.github.io/glystats/reference/gly_plsda.md)
   : Partial Least Squares Discriminant Analysis (PLS-DA)
 - [`gly_roc()`](https://glycoverse.github.io/glystats/reference/gly_roc.md)
   : ROC Analysis for Glycomics and Glycoproteomics Data
+- [`gly_sam()`](https://glycoverse.github.io/glystats/reference/gly_sam.md)
+  : Test for differences between two independent groups using SAM
 - [`gly_scale`](https://glycoverse.github.io/glystats/reference/gly_scale.md)
   : Abundance scales and automatic transformations
 - [`gly_set_test()`](https://glycoverse.github.io/glystats/reference/gly_set_test.md)
   : Construct and Test Correlated Variable Sets
+- [`gly_som()`](https://glycoverse.github.io/glystats/reference/gly_som.md)
+  : Map abundance profiles with a self-organizing map
 - [`gly_tsne()`](https://glycoverse.github.io/glystats/reference/gly_tsne.md)
   : t-Distributed Stochastic Neighbor Embedding (t-SNE)
 - [`gly_ttest()`](https://glycoverse.github.io/glystats/reference/gly_ttest.md)

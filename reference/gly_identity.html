@@ -11,7 +11,7 @@ columns named variable or sample, to identify observations."><meta property="og:
 
     <a class="navbar-brand me-2" href="../index.html">glystats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -89,13 +89,9 @@ filtering. Re-run the analysis after changing, reordering, or subsetting it.
 Results created before this mapping was recorded cannot filter an ambiguous
 axis safely. With ordinary unique variable names, existing name-based
 filtering remains supported, including reordered inputs.</p>
-<p>The deprecated <code>glyexp_experiment</code> input retains its legacy ID-column
-contract, including undotted <code>variable</code>/<code>sample</code> result identities. Results
-made by older glystats versions also retain their original columns. Use the
+<p>Results from older glystats versions may use different ID columns. Use the
 explicit <code>identifiers$columns</code> marker, not the mere presence of a dotted
-column (which may be old ordinary metadata), to detect the new contract.
-This SE result-column change is an API change even for named unique inputs;
-consumers such as plotting packages must adapt before adopting this output.</p>
+column (which may be old ordinary metadata), to detect the new contract.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

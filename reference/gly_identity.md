@@ -72,14 +72,10 @@ it. Results created before this mapping was recorded cannot filter an
 ambiguous axis safely. With ordinary unique variable names, existing
 name-based filtering remains supported, including reordered inputs.
 
-The deprecated `glyexp_experiment` input retains its legacy ID-column
-contract, including undotted `variable`/`sample` result identities.
-Results made by older glystats versions also retain their original
-columns. Use the explicit `identifiers$columns` marker, not the mere
-presence of a dotted column (which may be old ordinary metadata), to
-detect the new contract. This SE result-column change is an API change
-even for named unique inputs; consumers such as plotting packages must
-adapt before adopting this output.
+Results from older glystats versions may use different ID columns. Use
+the explicit `identifiers$columns` marker, not the mere presence of a
+dotted column (which may be old ordinary metadata), to detect the new
+contract.
 
 ## See also
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">glystats</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.15.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.16.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -31,6 +31,25 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.16.0" id="glystats-0160">glystats 0.16.0<a class="anchor" aria-label="anchor" href="#glystats-0160"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-16-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-16-0"></a></h3>
+<ul><li>Statistical analyses and <code><a href="../reference/filter_sig_vars.html">filter_sig_vars()</a></code> no longer accept <code><a href="https://glycoverse.github.io/glyexp/reference/experiment.html" class="external-link">glyexp::experiment()</a></code> objects. Pass a <code>SummarizedExperiment</code>, <code>GlycomicSE</code>, or <code>GlycoproteomicSE</code>. Use <code>.variable</code> and <code>.sample</code> for feature and sample IDs in new results. (#41)</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-0-16-0">New features<a class="anchor" aria-label="anchor" href="#new-features-0-16-0"></a></h3>
+<ul><li>New <code><a href="../reference/gly_ebam.html">gly_ebam()</a></code> compares two independent groups using signed EBAM scores, posterior probabilities of differential abundance, and permutation FDR for each posterior threshold. (#40)</li>
+<li>New <code><a href="../reference/gly_pattern_hunter.html">gly_pattern_hunter()</a></code> finds variables that follow or oppose a named group template using sample-level Pearson, Spearman, or Kendall correlations and reports multiple-testing-adjusted p-values. (#37)</li>
+<li>New <code><a href="../reference/gly_sam.html">gly_sam()</a></code> compares two independent groups using signed SAM scores, reports permutation FDR across thresholds, and retains excluded features with their reasons. (#39)</li>
+<li>New <code><a href="../reference/gly_som.html">gly_som()</a></code> maps glycan or sample abundance profiles to a self-organizing grid and reports unit assignments, distances, and excluded profiles. (#38)</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-0-16-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-16-0"></a></h3>
+<ul><li>
+<code><a href="../reference/filter_sig_vars.html">filter_sig_vars()</a></code> now applies the default twofold cutoff to <code>GlycoproteomicSE</code> comparisons with available fold changes even when <code>exp_type</code> is absent. Set <code>fc_cutoff = NULL</code> for significance-only filtering. (#41)</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.15.1" id="glystats-0151">glystats 0.15.1<a class="anchor" aria-label="anchor" href="#glystats-0151"></a></h2>
 <div class="section level3">
