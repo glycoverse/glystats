@@ -191,7 +191,7 @@
 #' @returns A metadata list.
 #' @noRd
 .get_meta_data <- function(exp) {
-  glyexp::metadata(exp)
+  S4Vectors::metadata(exp)
 }
 
 #' Extract the experiment type from a glystats data container
