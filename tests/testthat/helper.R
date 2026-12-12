@@ -1,20 +1,26 @@
-as_test_se <- function(exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    return(exp)
-  }
+test_gp_se <- glyexp::as_glycoproteomic_se(
+  readRDS(testthat::test_path("fixtures", "test_gp_se.rds"))
+)
 
-  switch(
-    glyexp::get_exp_type(exp),
-    glycomics = glyexp::as_glycomic_se(exp),
-    glycoproteomics = glyexp::as_glycoproteomic_se(exp),
-    glyexp::as_se(exp)
+# These synthetic datasets store axis labels alongside their annotations.
+test_se <- function(
+  abundance,
+  samples,
+  variables,
+  metadata = list(exp_type = "others")
+) {
+  samples$sample <- NULL
+  variables$variable <- NULL
+  SummarizedExperiment::SummarizedExperiment(
+    assays = list(abundance = abundance),
+    colData = S4Vectors::DataFrame(samples, row.names = colnames(abundance)),
+    rowData = S4Vectors::DataFrame(variables, row.names = rownames(abundance)),
+    metadata = metadata
   )
 }
 
-test_gp_se <- glyexp::as_glycoproteomic_se(test_gp_exp)
-
 exp_2groups <- function() {
-  glyexp::filter_obs(test_gp_exp, group %in% c("C", "H"))
+  glyexp::filter_col(test_gp_se, group %in% c("C", "H"))
 }
 
 # Create a test dataset that satisfies Topliss ratio (n/p >= 5) with strong discrimination
@@ -26,7 +32,7 @@ exp_topliss_valid <- function() {
   # Generate sample names
   sample_names <- paste0("Sample_", 1:50)
 
-  # Generate sample information (glyexp will add the "sample" column automatically)
+  # Generate sample information
   sample_info <- data.frame(
     group = rep(c("Control", "Treatment"), each = 25),
     stringsAsFactors = FALSE
@@ -65,9 +71,8 @@ exp_topliss_valid <- function() {
   )
   rownames(var_info) <- rownames(expr_mat)
 
-  # Create glyexp object
-  glyexp::experiment(expr_mat, sample_info, var_info, "others") |>
-    glyexp::as_se()
+  # Combine assay and annotations
+  test_se(expr_mat, sample_info, var_info)
 }
 
 # Create a multi-group dataset that satisfies Topliss ratio
@@ -75,7 +80,7 @@ exp_multigroup_valid <- function() {
   # Create a dataset with 40 samples and 6 variables (ratio = 6.67)
   set.seed(456) # For reproducibility
 
-  # Generate sample information with 4 groups (glyexp will add the "sample" column automatically)
+  # Generate sample information with 4 groups
   sample_info <- data.frame(
     group = rep(c("A", "B", "C", "D"), each = 10),
     stringsAsFactors = FALSE
@@ -117,14 +122,8 @@ exp_multigroup_valid <- function() {
   )
   rownames(var_info) <- rownames(expr_mat)
 
-  # Create glyexp object
-  glyexp::experiment(
-    expr_mat = expr_mat,
-    sample_info = sample_info,
-    var_info = var_info,
-    exp_type = "others"
-  ) |>
-    glyexp::as_se()
+  # Combine assay and annotations
+  test_se(expr_mat, sample_info, var_info)
 }
 
 model_argument_experiment <- function() {

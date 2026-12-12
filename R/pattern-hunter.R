@@ -46,7 +46,7 @@
 #'   `glystats_res`. [get_tidy_result()] returns one row per input variable
 #'   in assay order.
 #'
-#'   * `.variable` gives the SE variable ID (`variable` for legacy inputs).
+#'   * `.variable` gives the SE variable ID.
 #'   * `cor` is the signed correlation coefficient.
 #'   * `n_samples`, `n_groups`, and `n_scores` count the finite samples,
 #'     represented groups, and distinct template scores for the variable.

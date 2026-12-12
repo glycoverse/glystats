@@ -8,16 +8,10 @@
 #' @returns `NULL` invisibly, or an error if `exp` is unsupported.
 #' @noRd
 .assert_data_container <- function(exp) {
-  if (
-    inherits(exp, "glyexp_experiment") ||
-      methods::is(exp, "SummarizedExperiment")
-  ) {
-    return(invisible(NULL))
+  if (!methods::is(exp, "SummarizedExperiment")) {
+    cli::cli_abort("{.arg exp} must be a {.cls SummarizedExperiment} object.")
   }
-
-  cli::cli_abort(
-    "{.arg exp} must be a {.cls glyexp_experiment} or {.cls SummarizedExperiment} object."
-  )
+  invisible(NULL)
 }
 
 #' Extract the expression matrix from a glystats data container
@@ -27,15 +21,12 @@
 #' @returns A numeric matrix with variables in rows and samples in columns.
 #' @noRd
 .get_expr_mat <- function(exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    expr_mat <- as.matrix(SummarizedExperiment::assay(exp, 1))
-    dimnames(expr_mat) <- list(
-      .se_axis_ids(exp, "variable"),
-      .se_axis_ids(exp, "sample")
-    )
-    return(expr_mat)
-  }
-  glyexp::get_expr_mat(exp)
+  expr_mat <- as.matrix(SummarizedExperiment::assay(exp, 1))
+  dimnames(expr_mat) <- list(
+    .se_axis_ids(exp, "variable"),
+    .se_axis_ids(exp, "sample")
+  )
+  expr_mat
 }
 
 #' Extract sample information from a glystats data container
@@ -45,11 +36,8 @@
 #' @returns A tibble of sample metadata in input-column order.
 #' @noRd
 .get_sample_info <- function(exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    info <- as.data.frame(SummarizedExperiment::colData(exp), optional = TRUE)
-    return(tibble::as_tibble(info))
-  }
-  glyexp::get_sample_info(exp)
+  info <- as.data.frame(SummarizedExperiment::colData(exp), optional = TRUE)
+  tibble::as_tibble(info)
 }
 
 #' Extract variable information from a glystats data container
@@ -59,11 +47,8 @@
 #' @returns A tibble of variable metadata in input-row order.
 #' @noRd
 .get_var_info <- function(exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    info <- as.data.frame(SummarizedExperiment::rowData(exp), optional = TRUE)
-    return(tibble::as_tibble(info))
-  }
-  glyexp::get_var_info(exp)
+  info <- as.data.frame(SummarizedExperiment::rowData(exp), optional = TRUE)
+  tibble::as_tibble(info)
 }
 
 # Resolve IDs from SE axes, never from ordinary annotation columns.
@@ -100,9 +85,6 @@
 # Retain the ID-to-position mapping independently of add_info. Generated IDs
 # are local to this input, not persistent identifiers across arbitrary subsets.
 .record_se_identity <- function(result, exp) {
-  if (!methods::is(exp, "SummarizedExperiment")) {
-    return(result)
-  }
   variable <- .se_axis_map(exp, "variable")
   sample <- .se_axis_map(exp, "sample")
   result$identifiers <- list(
@@ -136,14 +118,6 @@
 # Names alone cannot detect a permutation of duplicate/unnamed rows.
 .validate_filter_identity <- function(exp, res) {
   recorded <- res$identifiers
-  if (!methods::is(exp, "SummarizedExperiment")) {
-    if (isTRUE(recorded$variable$generated)) {
-      cli::cli_abort(
-        "Position-keyed results require the same unmodified experiment used for analysis."
-      )
-    }
-    return(invisible(NULL))
-  }
   variable <- .se_axis_map(exp, "variable")
   if (variable$generated || isTRUE(recorded$variable$generated)) {
     if (
@@ -160,7 +134,6 @@
 }
 
 # Attach annotations by the position of each result ID on the input SE axis.
-# Matching against metadata values would reintroduce the legacy ID contract.
 .add_se_info <- function(tbl, exp, axis) {
   key <- paste0(".", axis)
   if (!key %in% names(tbl)) {
@@ -218,10 +191,7 @@
 #' @returns A metadata list.
 #' @noRd
 .get_meta_data <- function(exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    return(S4Vectors::metadata(exp))
-  }
-  glyexp::get_meta_data(exp)
+  glyexp::metadata(exp)
 }
 
 #' Extract the experiment type from a glystats data container
@@ -242,10 +212,7 @@
 #' @returns The filtered container, preserving its input class.
 #' @noRd
 .filter_variables <- function(exp, variables) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    return(exp[.se_axis_ids(exp, "variable") %in% variables, , drop = FALSE])
-  }
-  glyexp::filter_var(exp, .data$variable %in% .env$variables)
+  exp[.se_axis_ids(exp, "variable") %in% variables, , drop = FALSE]
 }
 
 # Identify variables without any observed expression values
@@ -458,58 +425,6 @@
 
 # Add info helper functions ---------------
 
-# Check if a tibble contains variable or sample columns
-.has_variable_column <- function(tbl) {
-  "variable" %in% colnames(tbl) || "column" %in% colnames(tbl)
-}
-
-.has_sample_column <- function(tbl) {
-  "sample" %in% colnames(tbl) || "row" %in% colnames(tbl)
-}
-
-# Add variable information to a tibble
-.add_variable_info <- function(tbl, exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    return(.add_se_info(tbl, exp, "variable"))
-  }
-  if (!.has_variable_column(tbl)) {
-    return(tbl)
-  }
-
-  var_info <- .get_var_info(exp)
-  if (ncol(var_info) > 1L) {
-    var_info <- .name_result_annotations(
-      var_info,
-      setdiff(names(tbl), "variable")
-    )
-    tbl <- dplyr::right_join(var_info, tbl, by = "variable")
-  }
-
-  tbl
-}
-
-# Add sample information to a tibble
-.add_sample_info <- function(tbl, exp) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    return(.add_se_info(tbl, exp, "sample"))
-  }
-  if (!.has_sample_column(tbl)) {
-    return(tbl)
-  }
-
-  sample_info <- .get_sample_info(exp)
-  if (ncol(sample_info) > 1L) {
-    sample_info <- .name_result_annotations(
-      sample_info,
-      setdiff(names(tbl), "sample")
-    )
-    tbl <- dplyr::right_join(sample_info, tbl, by = "sample")
-  }
-
-  tbl
-}
-
-# Process a single tibble with add_info logic
 # Run once, before adding annotations, so ordinary metadata is never renamed.
 .namespace_se_result_ids <- function(x) {
   if (tibble::is_tibble(x)) {
@@ -532,38 +447,20 @@
 }
 
 .process_tibble_add_info <- function(tbl, exp, add_info) {
-  if (methods::is(exp, "SummarizedExperiment")) {
-    tbl <- .namespace_se_result_ids(tbl)
-    if (add_info) {
-      has_variable <- ".variable" %in% names(tbl)
-      has_sample <- ".sample" %in% names(tbl)
-      if (has_variable) {
-        tbl <- .add_se_info(tbl, exp, "variable")
-      }
-      if (has_sample) tbl <- .add_se_info(tbl, exp, "sample")
+  tbl <- .namespace_se_result_ids(tbl)
+  if (add_info) {
+    has_variable <- ".variable" %in% names(tbl)
+    has_sample <- ".sample" %in% names(tbl)
+    if (has_variable) {
+      tbl <- .add_se_info(tbl, exp, "variable")
     }
-    return(tbl)
-  }
-  if (!add_info) {
-    return(tbl)
-  }
-  has_variable <- .has_variable_column(tbl)
-  has_sample <- .has_sample_column(tbl)
-  if (has_variable) {
-    tbl <- .add_variable_info(tbl, exp)
-  }
-  if (has_sample) {
-    tbl <- .add_sample_info(tbl, exp)
+    if (has_sample) tbl <- .add_se_info(tbl, exp, "sample")
   }
   tbl
 }
 
 # Process results with add_info logic (handles both single tibbles and lists)
 .process_results_add_info <- function(results, exp, add_info) {
-  if (!add_info && !methods::is(exp, "SummarizedExperiment")) {
-    return(results)
-  }
-
   old_class <- class(results)
 
   # If results is a tibble, process it directly

@@ -1,9 +1,8 @@
 test_that("gly_fold_change works with basic 2-group comparison", {
-  # Use test_gp_exp and filter to 2 groups
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se() # Use smaller subset for faster testing
+  # Use test_gp_se and filter to 2 groups
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   # Run fold change calculation with add_info = FALSE for basic test
   result <- suppressMessages(gly_fold_change(exp_2group, add_info = FALSE))
@@ -32,17 +31,17 @@ test_that("gly_fold_change works with basic 2-group comparison", {
 })
 
 test_that("gly_fold_change works with multi-group comparison", {
-  # Use test_gp_exp and filter to 3 groups
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::mutate_obs(group = factor(group, levels = c("H", "M", "C"))) |>
-    glyexp::slice_sample_var(n = 10)
+  # Use test_gp_se and filter to 3 groups
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::mutate_col(group = factor(group, levels = c("H", "M", "C"))) |>
+    glyexp::slice_sample_row(n = 10)
 
   result <- suppressMessages(gly_fold_change(exp_3group, add_info = FALSE))
   expect_equal(nrow(result$tidy_result), 30)
   expect_setequal(
     colnames(result$tidy_result),
-    c("variable", "log2fc", "ref_group", "test_group")
+    c(".variable", "log2fc", "ref_group", "test_group")
   )
   comparisons <- stringr::str_c(
     result$tidy_result$ref_group,
@@ -53,18 +52,18 @@ test_that("gly_fold_change works with multi-group comparison", {
 })
 
 test_that("gly_fold_change raises error with only 1 group", {
-  exp_1group <- test_gp_exp |>
-    glyexp::filter_obs(group == "C") |>
-    glyexp::slice_sample_var(n = 5)
+  exp_1group <- test_gp_se |>
+    glyexp::filter_col(group == "C") |>
+    glyexp::slice_sample_row(n = 5)
   expect_error(gly_fold_change(exp_1group))
 })
 
 test_that("gly_fold_change works with custom group column", {
   # Create test data with custom group column
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("M", "Y")) |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::mutate_obs(treatment = group) # Add a custom group column
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("M", "Y")) |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::mutate_col(treatment = group) # Add a custom group column
 
   # Test with custom group column and add_info = FALSE
   result <- suppressMessages(gly_fold_change(
@@ -76,15 +75,15 @@ test_that("gly_fold_change works with custom group column", {
   expect_s3_class(result, "glystats_fc_res")
   expect_equal(nrow(result$tidy_result), 5)
   expect_equal(ncol(result$tidy_result), 2)
-  expect_setequal(colnames(result$tidy_result), c("variable", "log2fc"))
+  expect_setequal(colnames(result$tidy_result), c(".variable", "log2fc"))
 })
 
 test_that("gly_fold_change handles factor groups correctly", {
   # Create test data with factor groups
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::mutate_obs(group = factor(group, levels = c("H", "C"))) # H as reference
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::mutate_col(group = factor(group, levels = c("H", "C"))) # H as reference
 
   result <- suppressMessages(gly_fold_change(exp_2group))
 
@@ -98,10 +97,10 @@ test_that("gly_fold_change handles factor groups correctly", {
 })
 
 test_that("gly_fold_change error handling", {
-  # Use test_gp_exp for error testing
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se for error testing
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5)
 
-  # Test with non-glyexp_experiment object
+  # Reject unsupported inputs
   expect_error(gly_fold_change("not_an_experiment"))
 
   # Test with non-existent group column
@@ -116,9 +115,9 @@ test_that("gly_fold_change error handling", {
 
 test_that("gly_fold_change handles edge cases", {
   # Test with minimal data (just 1 variable)
-  exp_minimal <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 1)
+  exp_minimal <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 1)
 
   result <- suppressMessages(gly_fold_change(exp_minimal, add_info = FALSE))
 
@@ -127,8 +126,8 @@ test_that("gly_fold_change handles edge cases", {
   expect_equal(ncol(result$tidy_result), 2)
 
   # Test with many variables to ensure performance
-  exp_large <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H"))
+  exp_large <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H"))
 
   expect_no_error(suppressMessages(gly_fold_change(exp_large)))
 })

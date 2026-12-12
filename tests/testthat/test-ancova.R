@@ -1,12 +1,11 @@
 skip_if_not_installed("emmeans")
 
 test_that("gly_ancova works with ancova method", {
-  # Use test_gp_exp with 3 groups for ANCOVA
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    glyexp::mutate_obs(covar = seq_along(.data$group)) |>
-    as_test_se()
+  # Use test_gp_se with 3 groups for ANCOVA
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 10) |>
+    glyexp::mutate_col(covar = seq_along(.data$group))
 
   # Run DEA with ANCOVA
   result <- suppressMessages(gly_ancova(exp_3group, covariate_cols = "covar"))
@@ -87,7 +86,7 @@ test_that("gly_ancova comparison direction is correct for 2 groups", {
   expr_mat <- matrix(values, nrow = 1, byrow = TRUE)
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_ancova
   result <- suppressMessages(gly_ancova(exp, covariate_cols = "covar"))
@@ -122,7 +121,7 @@ test_that(".analyze_ancova works correctly", {
 })
 
 test_that("gly_ancova error handling", {
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5)
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5)
 
   # Missing covariate columns
   expect_error(
@@ -131,8 +130,8 @@ test_that("gly_ancova error handling", {
   )
 
   # Missing covariates for .analyze_ancova
-  expr_mat <- glyexp::get_expr_mat(exp_small)
-  groups <- factor(glyexp::get_sample_info(exp_small)$group)
+  expr_mat <- SummarizedExperiment::assay(exp_small)
+  groups <- factor(SummarizedExperiment::colData(exp_small)$group)
   expect_error(
     suppressMessages(.analyze_ancova(expr_mat, groups, covariates = NULL)),
     "covariates must be provided"

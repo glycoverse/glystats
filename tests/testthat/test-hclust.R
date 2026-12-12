@@ -8,10 +8,9 @@ test_that("gly_hclust does not leak graphics devices when ggdendro is available"
     as.integer(open_devices)
   }
 
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 5) |>
-    as_test_se()
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 5)
 
   suppressMessages(gly_hclust(exp_subset, on = "sample", k_values = c(2)))
 
@@ -27,9 +26,9 @@ test_that("gly_hclust does not leak graphics devices when ggdendro is available"
 
 test_that("gly_hclust works with basic parameters (default: cluster variables)", {
   # Use a subset of test data for faster testing
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 10) |>
-    glyexp::slice_sample_obs(n = 8)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 10) |>
+    glyexp::slice_sample_col(n = 8)
 
   result <- suppressMessages(gly_hclust(exp_subset))
 
@@ -54,7 +53,7 @@ test_that("gly_hclust works with basic parameters (default: cluster variables)",
   # Check clusters component (should cluster variables by default)
   expect_true("clusters" %in% names(result$tidy_result))
   expect_s3_class(result$tidy_result$clusters, "tbl_df")
-  expect_true("variable" %in% colnames(result$tidy_result$clusters))
+  expect_true(".variable" %in% colnames(result$tidy_result$clusters))
   expect_true("cluster_k2" %in% colnames(result$tidy_result$clusters))
   expect_true("cluster_k3" %in% colnames(result$tidy_result$clusters))
   expect_true("cluster_k4" %in% colnames(result$tidy_result$clusters))
@@ -78,9 +77,9 @@ test_that("gly_hclust works with basic parameters (default: cluster variables)",
 })
 
 test_that("gly_hclust works with on parameter", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 8) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 8) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test clustering variables (default)
   result_var <- suppressMessages(gly_hclust(
@@ -89,7 +88,7 @@ test_that("gly_hclust works with on parameter", {
     k_values = c(2, 3)
   ))
   expect_s3_class(result_var, "glystats_hclust_res")
-  expect_true("variable" %in% colnames(result_var$tidy_result$clusters))
+  expect_true(".variable" %in% colnames(result_var$tidy_result$clusters))
   expect_equal(nrow(result_var$tidy_result$clusters), 8) # Number of variables
 
   # Test clustering samples
@@ -99,7 +98,7 @@ test_that("gly_hclust works with on parameter", {
     k_values = c(2, 3)
   ))
   expect_s3_class(result_sample, "glystats_hclust_res")
-  expect_true("sample" %in% colnames(result_sample$tidy_result$clusters))
+  expect_true(".sample" %in% colnames(result_sample$tidy_result$clusters))
   expect_equal(nrow(result_sample$tidy_result$clusters), 6) # Number of samples
 
   # Results should be different
@@ -110,9 +109,9 @@ test_that("gly_hclust works with on parameter", {
 })
 
 test_that("gly_hclust works with different methods", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test different clustering methods
   methods <- c("complete", "average", "single", "ward.D2")
@@ -126,9 +125,9 @@ test_that("gly_hclust works with different methods", {
 })
 
 test_that("gly_hclust works with different distance methods", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test different distance methods
   dist_methods <- c("euclidean", "manhattan", "maximum")
@@ -145,9 +144,9 @@ test_that("gly_hclust works with different distance methods", {
 })
 
 test_that("gly_hclust works with custom k_values", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 8)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 8)
 
   # Test with custom k values
   result <- suppressMessages(gly_hclust(exp_subset, k_values = c(2, 4)))
@@ -159,9 +158,9 @@ test_that("gly_hclust works with custom k_values", {
 })
 
 test_that("gly_hclust works with k_values = NULL", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test with no cluster assignments
   result <- suppressMessages(gly_hclust(exp_subset, k_values = NULL))
@@ -174,9 +173,9 @@ test_that("gly_hclust works with k_values = NULL", {
 
 
 test_that("gly_hclust scale parameter works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test with and without scaling
   result_scaled <- suppressMessages(gly_hclust(exp_subset, scale = TRUE))
@@ -193,9 +192,9 @@ test_that("gly_hclust scale parameter works", {
 })
 
 test_that("gly_hclust add_info parameter works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test add_info = FALSE (default clusters variables)
   result_no_info <- suppressMessages(gly_hclust(exp_subset, add_info = FALSE))
@@ -206,7 +205,7 @@ test_that("gly_hclust add_info parameter works", {
     ncol(result_no_info$tidy_result$clusters) <
       ncol(result_with_info$tidy_result$clusters)
   )
-  expect_true("variable" %in% colnames(result_with_info$tidy_result$clusters))
+  expect_true(".variable" %in% colnames(result_with_info$tidy_result$clusters))
 
   # Test with sample clustering
   result_sample_no_info <- suppressMessages(gly_hclust(
@@ -225,15 +224,15 @@ test_that("gly_hclust add_info parameter works", {
       ncol(result_sample_with_info$tidy_result$clusters)
   )
   expect_true(
-    "sample" %in% colnames(result_sample_with_info$tidy_result$clusters)
+    ".sample" %in% colnames(result_sample_with_info$tidy_result$clusters)
   )
 })
 
 test_that("gly_hclust handles edge cases", {
   # Test with minimal data (just 3 samples - minimum for clustering)
-  exp_minimal <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 3) |>
-    glyexp::slice_sample_obs(n = 3)
+  exp_minimal <- test_gp_se |>
+    glyexp::slice_sample_row(n = 3) |>
+    glyexp::slice_sample_col(n = 3)
 
   result <- suppressMessages(gly_hclust(exp_minimal, k_values = c(2)))
 
@@ -244,9 +243,9 @@ test_that("gly_hclust handles edge cases", {
 })
 
 test_that("gly_hclust input validation works", {
-  exp_subset <- test_gp_exp |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::slice_sample_obs(n = 6)
+  exp_subset <- test_gp_se |>
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::slice_sample_col(n = 6)
 
   # Test invalid inputs
   expect_error(gly_hclust("not_an_experiment"))

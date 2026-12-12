@@ -88,13 +88,13 @@ test_that("gly_plsda validates inputs", {
 
   # Test invalid group column
   expect_error(
-    suppressMessages(gly_plsda(test_gp_exp, group_col = "nonexistent")),
+    suppressMessages(gly_plsda(test_gp_se, group_col = "nonexistent")),
     "not found in sample information"
   )
 
   # Test invalid ncomp
   expect_error(
-    suppressMessages(gly_plsda(test_gp_exp, ncomp = 0)),
+    suppressMessages(gly_plsda(test_gp_se, ncomp = 0)),
     "Assertion on 'ncomp' failed"
   )
 })

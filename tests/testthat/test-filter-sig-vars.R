@@ -1,11 +1,10 @@
 # ===== ANOVA =====
 small_exp <- function() {
-  test_gp_exp |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::mutate_obs(
+  test_gp_se |>
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::mutate_col(
       group = factor(.data$group, levels = c("H", "M", "Y", "C"))
-    ) |>
-    as_test_se()
+    )
 }
 
 # ----- ANOVA main test results -----
@@ -157,11 +156,10 @@ test_that("filter_sig_vars works for Kruskal-Wallis test", {
 
 # ===== t-test =====
 small_exp2 <- function() {
-  test_gp_exp |>
-    glyexp::slice_head_var(n = 10) |>
-    glyexp::filter_obs(.data$group %in% c("C", "H")) |>
-    glyexp::mutate_obs(group = factor(.data$group, levels = c("H", "C"))) |>
-    as_test_se()
+  test_gp_se |>
+    glyexp::slice_head_row(n = 10) |>
+    glyexp::filter_col(.data$group %in% c("C", "H")) |>
+    glyexp::mutate_col(group = factor(.data$group, levels = c("H", "C")))
 }
 
 # ----- t-test results -----

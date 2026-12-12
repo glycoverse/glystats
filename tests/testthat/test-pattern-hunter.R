@@ -261,19 +261,10 @@ test_that("real glycomic and glycoproteomic SEs use the public result contract",
   }
 })
 
-test_that("legacy experiments retain matching statistics and undotted IDs", {
-  withr::local_options(lifecycle_verbosity = "quiet")
-  legacy <- glyexp::slice_head_var(exp_2groups(), n = 3)
-  template <- c(H = 0, C = 1)
-  original <- gly_pattern_hunter(legacy, template, add_info = FALSE)
-  converted <- gly_pattern_hunter(
-    as_test_se(legacy),
-    template,
-    add_info = FALSE
-  )
-  tidy <- get_tidy_result(original)
-  se_tidy <- get_tidy_result(converted)
-  expect_identical(tidy$variable, se_tidy$.variable)
-  expect_equal(tidy[-1], se_tidy[-1])
-  expect_true(original$preprocessing$scale_missing)
+test_that("pattern hunter preserves SE feature IDs without annotations", {
+  se <- glyexp::slice_head_row(exp_2groups(), n = 3)
+  result <- gly_pattern_hunter(se, c(H = 0, C = 1), add_info = FALSE)
+  tidy <- get_tidy_result(result)
+  expect_setequal(tidy$.variable, rownames(se))
+  expect_false("variable" %in% names(tidy))
 })

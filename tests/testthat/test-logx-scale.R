@@ -319,38 +319,19 @@ test_that("native glycomic and glycoproteomic logx classes preserve their inputs
   }
 })
 
-test_that("legacy S3 logx inputs retain native estimates and metadata", {
-  withr::local_options(lifecycle_verbosity = "quiet")
+test_that("logx results retain input metadata and record axis IDs", {
   se <- logx_test_experiment()
-  legacy <- glyexp::experiment(
-    SummarizedExperiment::assay(se),
-    sample_info = as.data.frame(SummarizedExperiment::colData(se)),
-    var_info = data.frame(row.names = rownames(se)),
-    exp_type = "others"
-  )
-  legacy$meta_data$scale <- "logx"
-  original <- legacy
-  expect_s3_class(legacy, "glyexp_experiment")
+  original <- se
   for (method in c("pca", "ttest")) {
-    res <- run_logx_test(method, legacy)
-    se_result <- run_logx_test(method, se)
-    expect_null(res$identifiers)
+    res <- run_logx_test(method, se)
     expect_identical(
-      se_result$identifiers$columns,
+      res$identifiers$columns,
       c(variable = ".variable", sample = ".sample")
     )
-    legacy_names <- function(tbl) {
-      if (tibble::is_tibble(tbl)) {
-        names(tbl) <- sub("^\\.(variable|sample)$", "\\1", names(tbl))
-        return(tbl)
-      }
-      lapply(tbl, legacy_names)
-    }
-    expect_equal(res$tidy_result, legacy_names(se_result$tidy_result))
     expect_identical(res$preprocessing$analysis_scale, "logx")
     expect_false(res$preprocessing$log_transform)
-    expect_identical(res$meta_data, legacy$meta_data)
+    expect_identical(res$meta_data, S4Vectors::metadata(se))
   }
-  expect_identical(legacy, original)
-  expect_error(gly_fold_change(legacy), "logx")
+  expect_identical(se, original)
+  expect_error(gly_fold_change(se), "logx")
 })

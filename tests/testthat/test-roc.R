@@ -1,8 +1,7 @@
 test_that("gly_roc works with 2-group binary classification", {
-  # Use test_gp_exp and filter to 2 groups for ROC analysis
+  # Use test_gp_se and filter to 2 groups for ROC analysis
   exp_2group <- exp_2groups() |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se() # Use smaller subset for faster testing
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   # Run ROC analysis
   result <- suppressMessages(gly_roc(
@@ -67,9 +66,9 @@ test_that("gly_roc works with 2-group binary classification", {
 })
 
 test_that("gly_roc works with automatic pos_class detection", {
-  # Use test_gp_exp and filter to 2 groups
+  # Use test_gp_se and filter to 2 groups
   exp_2group <- exp_2groups() |>
-    glyexp::slice_sample_var(n = 5)
+    glyexp::slice_sample_row(n = 5)
 
   # Run ROC analysis without specifying pos_class
   result <- suppressMessages(gly_roc(exp_2group, group_col = "group"))
@@ -79,30 +78,30 @@ test_that("gly_roc works with automatic pos_class detection", {
   expect_type(result, "list")
   expect_setequal(
     names(result),
-    c("tidy_result", "raw_result", "meta_data", "preprocessing")
+    c("tidy_result", "raw_result", "meta_data", "preprocessing", "identifiers")
   )
   expect_s3_class(result$tidy_result$coords, "tbl_df")
 })
 
 test_that("gly_roc error handling", {
   # Test with more than 2 groups
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 5)
 
   expect_error(suppressMessages(gly_roc(exp_3group)), "exactly 2 levels")
 
   # Test with 1 group
-  exp_1group <- test_gp_exp |>
-    glyexp::filter_obs(group == "C") |>
-    glyexp::slice_sample_var(n = 5)
+  exp_1group <- test_gp_se |>
+    glyexp::filter_col(group == "C") |>
+    glyexp::slice_sample_row(n = 5)
 
   expect_error(suppressMessages(gly_roc(exp_1group)), "exactly 2 levels")
 
   # Test with non-existent group column
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 5)
 
   expect_error(
     suppressMessages(gly_roc(exp_2group, group_col = "nonexistent")),
@@ -119,8 +118,8 @@ test_that("gly_roc error handling", {
 test_that("gly_roc works with different group column names", {
   # Modify sample info to use different group column name
   exp_2group <- exp_2groups() |>
-    glyexp::slice_sample_var(n = 5) |>
-    glyexp::mutate_obs(condition = group)
+    glyexp::slice_sample_row(n = 5) |>
+    glyexp::mutate_col(condition = group)
 
   result <- suppressMessages(gly_roc(
     exp_2group,
@@ -132,16 +131,16 @@ test_that("gly_roc works with different group column names", {
   expect_type(result, "list")
   expect_setequal(
     names(result),
-    c("tidy_result", "raw_result", "meta_data", "preprocessing")
+    c("tidy_result", "raw_result", "meta_data", "preprocessing", "identifiers")
   )
 })
 
 test_that("gly_roc assigns NA for failed variables", {
-  # Use test_gp_exp and filter to 2 groups for ROC analysis
+  # Use test_gp_se and filter to 2 groups for ROC analysis
   exp_2group <- exp_2groups() |>
-    glyexp::slice_sample_var(n = 10)
-  exp_2group$expr_mat[1:3, ] <- NA # This will lead to pROC::roc() failing
-  na_vars <- exp_2group$var_info$variable[1:3]
+    glyexp::slice_sample_row(n = 10)
+  SummarizedExperiment::assay(exp_2group)[1:3, ] <- NA # This will lead to pROC::roc() failing
+  na_vars <- rownames(exp_2group)[1:3]
 
   # Run DEA with ROC analysis
   expect_warning(result <- suppressMessages(gly_roc(exp_2group)))
@@ -149,19 +148,19 @@ test_that("gly_roc assigns NA for failed variables", {
   # Test results
   expect_true(all(is.na(result$raw_result[na_vars])))
   auc_values <- result$tidy_result$auc |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(auc)
   expect_true(all(is.na(auc_values)))
   auc_ci_low_values <- result$tidy_result$auc |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(auc_ci_low)
   expect_true(all(is.na(auc_ci_low_values)))
   auc_ci_high_values <- result$tidy_result$auc |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(auc_ci_high)
   expect_true(all(is.na(auc_ci_high_values)))
   coords_values <- result$tidy_result$coords |>
-    dplyr::filter(variable %in% na_vars) |>
+    dplyr::filter(.variable %in% na_vars) |>
     dplyr::pull(sensitivity)
   expect_true(all(is.na(coords_values)))
 })

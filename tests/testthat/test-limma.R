@@ -1,11 +1,10 @@
 skip_if_not_installed("limma")
 
 test_that("gly_limma works with 2 groups", {
-  # Use test_gp_exp and filter to 2 groups for limma
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 10) |>
-    as_test_se() # Use smaller subset for faster testing
+  # Use test_gp_se and filter to 2 groups for limma
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   # Run DEA with limma
   result <- suppressMessages(gly_limma(exp_2group))
@@ -37,7 +36,7 @@ test_that("gly_limma direction is correct for 2 groups", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_limma
   result <- suppressMessages(gly_limma(exp))
@@ -63,7 +62,7 @@ test_that("gly_limma respects custom contrasts for 2 groups", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_limma with reversed contrast
   result <- suppressMessages(gly_limma(exp, contrasts = "B_vs_A"))
@@ -74,8 +73,8 @@ test_that("gly_limma respects custom contrasts for 2 groups", {
 })
 
 test_that("gly_limma error handling", {
-  # Use test_gp_exp for error testing
-  exp_small <- test_gp_exp |> glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se for error testing
+  exp_small <- test_gp_se |> glyexp::slice_sample_row(n = 5)
 
   # Test various error conditions - group column not found
   expect_error(
@@ -86,19 +85,19 @@ test_that("gly_limma error handling", {
 
 test_that("gly_limma group validation", {
   # Test with 1 group
-  exp_1group <- test_gp_exp |>
-    glyexp::filter_obs(group == "C") |>
-    glyexp::slice_sample_var(n = 5)
+  exp_1group <- test_gp_se |>
+    glyexp::filter_col(group == "C") |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test 1 group should still fail (need at least 2 groups)
   expect_error(suppressMessages(gly_limma(exp_1group)), "at least 2 levels")
 })
 
 test_that("gly_limma ref_group parameter works", {
-  # Use test_gp_exp and filter to 2 groups for limma
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 5)
+  # Use test_gp_se and filter to 2 groups for limma
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test with default (no ref_group)
   result_default <- suppressMessages(gly_limma(exp_2group))
@@ -129,11 +128,11 @@ test_that("gly_limma ref_group parameter works", {
 })
 
 test_that("gly_limma works with multi-group data", {
-  # Test with 3 groups (using C, H, M from test_gp_exp)
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::mutate_obs(group = factor(group, levels = c("H", "M", "C"))) |>
-    glyexp::slice_sample_var(n = 10) # Use smaller subset for faster testing
+  # Test with 3 groups (using C, H, M from test_gp_se)
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::mutate_col(group = factor(group, levels = c("H", "M", "C"))) |>
+    glyexp::slice_sample_row(n = 10) # Use smaller subset for faster testing
 
   result <- suppressMessages(gly_limma(exp_3group))
 
@@ -176,7 +175,7 @@ test_that("gly_limma direction is correct for 3 groups", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_limma
   result <- suppressMessages(gly_limma(exp))
@@ -205,7 +204,7 @@ test_that("gly_limma direction is correct for 3 groups with custom contrasts", {
   )
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   # Call gly_limma
   custom_contrasts <- c("A_vs_B", "A_vs_C")
@@ -218,9 +217,9 @@ test_that("gly_limma direction is correct for 3 groups with custom contrasts", {
 
 test_that("gly_limma custom contrasts work with hyphen format", {
   # Test with 4 groups using custom contrasts (hyphen format)
-  exp_4group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M", "Y")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_4group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M", "Y")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test custom contrasts with hyphen format
   custom_contrasts <- c("H-C", "H-M", "H-Y")
@@ -241,9 +240,9 @@ test_that("gly_limma custom contrasts work with hyphen format", {
 
 test_that("gly_limma custom contrasts work with _vs_ format", {
   # Test with 4 groups using custom contrasts (_vs_ format)
-  exp_4group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M", "Y")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_4group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M", "Y")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test custom contrasts with _vs_ format
   custom_contrasts <- c("H_vs_C", "M_vs_C", "Y_vs_C")
@@ -274,7 +273,7 @@ test_that("gly_limma works with covariate_cols", {
   expr_mat <- matrix(rnorm(5 * 20, mean = 1, sd = 0.2), nrow = 5)
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   result <- suppressMessages(gly_limma(exp, covariate_cols = c("batch", "age")))
 
@@ -294,12 +293,12 @@ test_that("gly_limma handles all-NA variables without covariates", {
   expr_mat[1, ] <- NA_real_
   colnames(expr_mat) <- sample_info$sample
   rownames(expr_mat) <- var_info$variable
-  exp <- glyexp::experiment(expr_mat, sample_info, var_info, "others")
+  exp <- test_se(expr_mat, sample_info, var_info)
 
   result <- suppressMessages(gly_limma(exp))
 
   expect_s3_class(result, c("glystats_limma_res", "glystats_res"))
-  expect_setequal(result$tidy_result$variable, var_info$variable)
+  expect_setequal(result$tidy_result$.variable, var_info$variable)
 })
 
 test_that("gly_limma falls back when eBayes trend fails", {
@@ -375,9 +374,9 @@ test_that(".analyze_limma validates covariate rows", {
 
 test_that("gly_limma contrasts error handling works", {
   # Test with 3 groups
-  exp_3group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_3group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Test invalid group names
   expect_error(
@@ -394,12 +393,12 @@ test_that("gly_limma contrasts error handling works", {
 
 test_that("gly_limma handles group names with hyphens correctly", {
   # Create test data with group names containing hyphens
-  exp_hyphen <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H", "M")) |>
-    glyexp::slice_sample_var(n = 5)
+  exp_hyphen <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H", "M")) |>
+    glyexp::slice_sample_row(n = 5)
 
   # Modify group names to include hyphens
-  sample_info_modified <- glyexp::get_sample_info(exp_hyphen)
+  sample_info_modified <- SummarizedExperiment::colData(exp_hyphen)
   sample_info_modified$group <- factor(
     ifelse(
       sample_info_modified$group == "C",
@@ -409,14 +408,8 @@ test_that("gly_limma handles group names with hyphens correctly", {
     levels = c("Control-1", "High-dose", "Medium-dose")
   )
 
-  # Create new experiment with modified sample info
-  exp_hyphen_modified <- glyexp::experiment(
-    expr_mat = glyexp::get_expr_mat(exp_hyphen),
-    sample_info = sample_info_modified,
-    var_info = glyexp::get_var_info(exp_hyphen),
-    exp_type = "glycoproteomics",
-    glycan_type = "N"
-  )
+  exp_hyphen_modified <- exp_hyphen
+  SummarizedExperiment::colData(exp_hyphen_modified) <- sample_info_modified
 
   # Test that hyphen format fails with helpful error message
   expect_error(
@@ -483,11 +476,10 @@ test_that("gly_limma supports subject_cols for paired design", {
     subject = subjects
   )
   colnames(expr_mat) <- sample_info$sample
-  exp <- glyexp::experiment(
+  exp <- test_se(
     expr_mat,
     sample_info,
-    tibble::tibble(variable = rownames(expr_mat)),
-    "others"
+    tibble::tibble(variable = rownames(expr_mat))
   )
 
   result_paired <- suppressMessages(gly_limma(
@@ -546,10 +538,10 @@ test_that(".analyze_limma validates subjects length", {
 })
 
 test_that("gly_limma returns meta_data from experiment", {
-  # Use test_gp_exp and filter to 2 groups for limma
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H")) |>
-    glyexp::slice_sample_var(n = 10)
+  # Use test_gp_se and filter to 2 groups for limma
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H")) |>
+    glyexp::slice_sample_row(n = 10)
 
   result <- suppressMessages(gly_limma(exp_2group))
 
@@ -560,10 +552,10 @@ test_that("gly_limma returns meta_data from experiment", {
 })
 
 test_that(".analyze_limma does not return meta_data", {
-  # Use test_gp_exp and extract expression matrix
-  exp_2group <- test_gp_exp |>
-    glyexp::filter_obs(group %in% c("C", "H"))
-  expr_mat <- glyexp::get_expr_mat(exp_2group)
+  # Use test_gp_se and extract expression matrix
+  exp_2group <- test_gp_se |>
+    glyexp::filter_col(group %in% c("C", "H"))
+  expr_mat <- SummarizedExperiment::assay(exp_2group)
   groups <- factor(rep(c("C", "H"), each = 3))
 
   result <- suppressMessages(.analyze_limma(expr_mat, groups))

@@ -363,21 +363,13 @@ test_that("linear model filters use the stored position mapping", {
   }
 })
 
-test_that("generated IDs cannot accidentally match legacy experiment IDs", {
+test_that("generated IDs cannot accidentally match names in another input", {
   se <- identity_se()
   rownames(se) <- NULL
   result <- quiet_identity(gly_ttest(se, log_transform = FALSE))
-  mat <- .get_expr_mat(se)
-  legacy <- suppressWarnings(glyexp::experiment(
-    mat,
-    sample_info = tibble::tibble(
-      sample = colnames(mat),
-      group = c(rep("A", 4), rep("B", 4))
-    ),
-    var_info = tibble::tibble(variable = rownames(mat)),
-    exp_type = "others"
-  ))
-  expect_error(filter_sig_vars(legacy, result), "same unmodified experiment")
+  named <- se
+  rownames(named) <- result$identifiers$variable$data$id
+  expect_error(filter_sig_vars(named, result), "same unmodified experiment")
 })
 
 

@@ -428,14 +428,14 @@ for (name in names(scale_test_methods())) {
   })
 }
 
-test_that("legacy S3 metadata and missing scale retain historical behavior", {
-  legacy <- exp_2groups()
-  before <- legacy
-  expect_s3_class(legacy, "glyexp_experiment")
-  result <- run_scale_test("ttest", legacy)
+test_that("SE inputs without scale metadata retain method-specific defaults", {
+  se <- exp_2groups()
+  S4Vectors::metadata(se)$scale <- NULL
+  before <- se
+  result <- run_scale_test("ttest", se)
   expect_true(result$preprocessing$scale_missing)
   expect_true(result$preprocessing$log_transform)
-  expect_identical(legacy, before)
+  expect_identical(se, before)
   for (method in c("cox", "roc", "fold_change")) {
     exp <- scale_test_experiment()
     S4Vectors::metadata(exp)$scale <- NULL
@@ -468,30 +468,22 @@ test_that("fold changes retain raw zero and missing-value behavior", {
   )$tidy_result$log2fc[1:2])))
 })
 
-test_that("legacy S3 log bases use the same scale path as SE inputs", {
-  legacy <- exp_2groups()
+test_that("glyco and plain SE inputs use the same log bases and IDs", {
   for (scale in c("log", "log2", "log10")) {
-    legacy$meta_data$scale <- scale
-    legacy$expr_mat <- matrix(
-      seq_len(length(legacy$expr_mat)),
-      nrow = nrow(legacy$expr_mat),
-      dimnames = dimnames(legacy$expr_mat)
-    )
-    legacy$expr_mat[1, 1] <- -1
-    result <- run_scale_test("ttest", legacy)
+    exp <- glyexp::set_scale(exp_2groups(), scale)
+    SummarizedExperiment::assay(exp)[1, 1] <- -1
+    result <- run_scale_test("ttest", exp)
     expect_identical(result$preprocessing$input_scale, scale)
     expect_false(result$preprocessing$log_transform)
-    se <- suppressWarnings(glyexp::as_se(legacy))
-    se_result <- run_scale_test("ttest", se)
-    expect_null(result$identifiers)
+    se_result <- run_scale_test(
+      "ttest",
+      methods::as(exp, "SummarizedExperiment")
+    )
     expect_identical(
-      se_result$identifiers$columns,
+      result$identifiers$columns,
       c(variable = ".variable", sample = ".sample")
     )
-    expect_equal(
-      se_result$tidy_result,
-      dplyr::rename(result$tidy_result, .variable = variable)
-    )
+    expect_equal(se_result$tidy_result, result$tidy_result)
   }
 })
 
@@ -549,12 +541,10 @@ test_that("all wrappers warn and ignore repeated logging based on metadata", {
   }
 })
 
-test_that("legacy and S4 inputs also ignore repeated log requests", {
-  withr::local_options(lifecycle_verbosity = "quiet")
-  legacy <- exp_2groups()
+test_that("glyco and plain SE inputs ignore repeated log requests", {
   for (scale in c("log", "log2", "log10", "logx")) {
-    legacy$meta_data$scale <- scale
-    for (exp in list(legacy, glyexp::as_glycoproteomic_se(legacy))) {
+    se <- glyexp::set_scale(exp_2groups(), scale)
+    for (exp in list(se, methods::as(se, "SummarizedExperiment"))) {
       original <- exp
       expect_warning(
         actual <- gly_ttest(exp, log_transform = TRUE),
