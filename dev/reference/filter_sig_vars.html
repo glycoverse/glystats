@@ -166,7 +166,9 @@ If you insist to use it, please set <code>p_adj_cutoff</code> to NULL.</p></dd>
 For example, <code>2</code> means fold change &gt; 2 or &lt; 1/2.
 Explicit <code>NULL</code> disables fold-change filtering for every scale. When omitted,
 the default is <code>2</code> for glycoproteomics comparisons with available fold changes
-and <code>NULL</code> otherwise. For <code>"logx"</code> results, a non-<code>NULL</code> cutoff warns and is
+and <code>NULL</code> otherwise. When <code>metadata(exp)$exp_type</code> is absent, the
+<code>GlycoproteomicSE</code> class identifies glycoproteomics input.
+For <code>"logx"</code> results, a non-<code>NULL</code> cutoff warns and is
 ignored because original-abundance fold changes are unavailable; filtering
 uses only the selected significance cutoff. Raw-scale <code><a href="gly_limma.html">gly_limma()</a></code> results
 and other <code><a href="gly_linear_model.html">gly_linear_model()</a></code> results reject non-<code>NULL</code> cutoffs.</p></dd>

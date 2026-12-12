@@ -70,7 +70,7 @@ A `glystats_pattern_hunter_res` object inheriting from `glystats_res`.
 [`get_tidy_result()`](https://glycoverse.github.io/glystats/dev/reference/get_tidy_result.md)
 returns one row per input variable in assay order.
 
-- `.variable` gives the SE variable ID (`variable` for legacy inputs).
+- `.variable` gives the SE variable ID.
 
 - `cor` is the signed correlation coefficient.
 

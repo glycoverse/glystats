@@ -120,7 +120,7 @@ follows <code>...</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>glystats_ebam_res</code> object inheriting from <code>glystats_res</code>.
-<code><a href="get_tidy_result.html">get_tidy_result()</a></code> returns one row per input feature in assay order.</p><ul><li><p><code>.variable</code> gives the SE feature ID (<code>variable</code> for legacy experiments).
+<code><a href="get_tidy_result.html">get_tidy_result()</a></code> returns one row per input feature in assay order.</p><ul><li><p><code>.variable</code> gives the SE feature ID.
 <code>ref_group</code> and <code>test_group</code> identify the comparison.</p></li>
 <li><p><code>z</code> is the signed EBAM score, <code>posterior</code> is the estimated probability
 of differential abundance, and <code>local_fdr = 1 - posterior</code> is the

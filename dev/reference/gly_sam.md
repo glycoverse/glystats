@@ -91,8 +91,8 @@ A `glystats_sam_res` object inheriting from `glystats_res`.
 [`get_tidy_result()`](https://glycoverse.github.io/glystats/dev/reference/get_tidy_result.md)
 returns one row per input feature in assay order.
 
-- `.variable` is the SE feature ID (`variable` for legacy experiments).
-  `ref_group` and `test_group` identify the comparison.
+- `.variable` is the SE feature ID. `ref_group` and `test_group`
+  identify the comparison.
 
 - `d` is the signed SAM score. `p_val` is the backend's two-sided
   p-value from the pooled permuted scores. `q_value` is its feature

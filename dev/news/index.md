@@ -2,6 +2,18 @@
 
 ## glystats (development version)
 
+### Breaking changes
+
+- Statistical analyses and
+  [`filter_sig_vars()`](https://glycoverse.github.io/glystats/dev/reference/filter_sig_vars.md)
+  no longer accept
+  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
+  objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or
+  `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and
+  sample IDs in new results. (#41)
+
+### New features
+
 - New
   [`gly_ebam()`](https://glycoverse.github.io/glystats/dev/reference/gly_ebam.md)
   compares two independent groups using signed EBAM scores, posterior
@@ -21,6 +33,13 @@
   finds variables that follow or oppose a named group template using
   sample-level Pearson, Spearman, or Kendall correlations and reports
   multiple-testing-adjusted p-values. (#37)
+
+### Bug fixes
+
+- [`filter_sig_vars()`](https://glycoverse.github.io/glystats/dev/reference/filter_sig_vars.md)
+  now applies the default twofold cutoff to `GlycoproteomicSE`
+  comparisons with available fold changes even when `exp_type` is
+  absent. Set `fc_cutoff = NULL` for significance-only filtering. (#41)
 
 ## glystats 0.15.1
 
