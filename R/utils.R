@@ -201,7 +201,17 @@
 #' @returns A character scalar or `NULL`.
 #' @noRd
 .get_exp_type <- function(exp) {
-  .get_meta_data(exp)$exp_type
+  type <- .get_meta_data(exp)[["exp_type"]]
+  if (!is.null(type)) {
+    return(type)
+  }
+  if (glyexp::is_glycoproteomic_se(exp)) {
+    return("glycoproteomics")
+  }
+  if (glyexp::is_glycomic_se(exp)) {
+    return("glycomics")
+  }
+  NULL
 }
 
 #' Filter variables in a glystats data container

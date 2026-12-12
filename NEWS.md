@@ -11,6 +11,10 @@
 * New `gly_som()` maps glycan or sample abundance profiles to a self-organizing grid and reports unit assignments, distances, and excluded profiles. (#38)
 * New `gly_pattern_hunter()` finds variables that follow or oppose a named group template using sample-level Pearson, Spearman, or Kendall correlations and reports multiple-testing-adjusted p-values. (#37)
 
+## Bug fixes
+
+* `filter_sig_vars()` now applies the default twofold cutoff to `GlycoproteomicSE` comparisons with available fold changes even when `exp_type` is absent. Set `fc_cutoff = NULL` for significance-only filtering. (#41)
+
 # glystats 0.15.1
 
 ## Differential tests and model fitting

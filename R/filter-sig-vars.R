@@ -17,7 +17,9 @@
 #'   For example, `2` means fold change > 2 or < 1/2.
 #'   Explicit `NULL` disables fold-change filtering for every scale. When omitted,
 #'   the default is `2` for glycoproteomics comparisons with available fold changes
-#'   and `NULL` otherwise. For `"logx"` results, a non-`NULL` cutoff warns and is
+#'   and `NULL` otherwise. When `metadata(exp)$exp_type` is absent, the
+#'   `GlycoproteomicSE` class identifies glycoproteomics input.
+#'   For `"logx"` results, a non-`NULL` cutoff warns and is
 #'   ignored because original-abundance fold changes are unavailable; filtering
 #'   uses only the selected significance cutoff. Raw-scale [gly_limma()] results
 #'   and other [gly_linear_model()] results reject non-`NULL` cutoffs.

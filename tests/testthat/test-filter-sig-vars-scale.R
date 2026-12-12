@@ -30,6 +30,28 @@ raw_limma_filter_experiment <- function(n_groups = 2L) {
   )
 }
 
+test_that("native glycoproteomics uses the documented fold-change default", {
+  gp <- raw_limma_filter_experiment()
+  S4Vectors::metadata(gp)$exp_type <- NULL
+  original <- gp
+  fit <- suppressMessages(gly_ttest(gp))
+  expect_identical(
+    filter_sig_vars(gp, fit),
+    filter_sig_vars(gp, fit, fc_cutoff = 2)
+  )
+  expect_identical(nrow(filter_sig_vars(gp, fit)), 0L)
+  expect_identical(
+    rownames(filter_sig_vars(gp, fit, fc_cutoff = NULL)),
+    "signal"
+  )
+  expect_identical(gp, original)
+  expect_identical(fit$meta_data, S4Vectors::metadata(gp))
+
+  plain <- methods::as(gp, "SummarizedExperiment")
+  plain_fit <- suppressMessages(gly_ttest(plain))
+  expect_identical(rownames(filter_sig_vars(plain, plain_fit)), "signal")
+})
+
 test_that("raw-scale limma filtering keeps significant glycoproteomics variables", {
   skip_if_not_installed("limma")
   glyco <- raw_limma_filter_experiment()
