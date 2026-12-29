@@ -30,7 +30,20 @@
   )
 }
 
-.test_redistribution <- function(logs, groups, paired, permutations) {
+.motif_balances <- function(logs) {
+  if (nrow(logs) < 2L) {
+    return(logs[integer(), , drop = FALSE])
+  }
+  sweep(logs[-1, , drop = FALSE], 2, logs[1, ], "-")
+}
+
+.test_redistribution <- function(
+  logs,
+  groups,
+  paired,
+  permutations,
+  balances = .motif_balances(logs)
+) {
   if (!ncol(logs)) {
     return(.motif_failed("no_usable_samples"))
   }
@@ -40,7 +53,6 @@
   if (nrow(logs) < 2L) {
     return(.motif_failed("single_part"))
   }
-  balances <- sweep(logs[-1, , drop = FALSE], 2, logs[1, ], "-")
   if (max(abs(balances - balances[, 1])) < 1e-10) {
     return(.motif_failed("no_variation"))
   }

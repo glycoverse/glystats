@@ -45,9 +45,8 @@ designs are enumerated when the number of allocations is at most
 
 \item{seed}{Integer random seed used locally for Monte Carlo tests.}
 
-\item{p_adj_method}{A character string specifying the method used to adjust
-set-level p-values. See \code{\link[stats:p.adjust]{stats::p.adjust()}}. Default is \code{"BH"}. If \code{NULL},
-no adjustment is performed.}
+\item{p_adj_method}{Adjustment method for \code{\link[stats:p.adjust]{stats::p.adjust()}}, applied
+separately to each test family. Use \code{NULL} to skip adjustment.}
 }
 \value{
 A \code{glystats_res} object. Use \code{\link[=get_tidy_result]{get_tidy_result()}} to access

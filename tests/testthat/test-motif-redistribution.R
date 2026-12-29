@@ -221,3 +221,14 @@ test_that("random labels give calibrated two-group tests on null log-ratios", {
   expect_true(all(is.finite(p)))
   expect_lt(mean(p < 0.05), 0.12)
 })
+
+test_that("site-specific leaves do not contribute to residual testing", {
+  one <- motif_se(rbind(rep(0, 8), 1:8))
+  SummarizedExperiment::rowData(one)$n_carriers <- c(0L, 1L)
+  fit <- gly_motif_redistribution(one)
+  expect_equal(fit$tidy_result$parents$residual_n_used, 0L)
+  expect_equal(fit$tidy_result$parents$residual_failure_reason, "no_children")
+  expect_false(any(fit$raw_result$P$samples$residual_used))
+  SummarizedExperiment::assay(one)[1, 2] <- 1
+  expect_error(gly_motif_redistribution(one), "without structural carriers")
+})

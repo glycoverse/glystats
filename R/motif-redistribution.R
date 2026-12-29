@@ -26,7 +26,8 @@
 #'   designs are enumerated when the number of allocations is at most
 #'   `permutations + 1`.
 #' @param seed Integer random seed used locally for Monte Carlo tests.
-#' @inheritParams gly_set_test
+#' @param p_adj_method Adjustment method for [stats::p.adjust()], applied
+#'   separately to each test family. Use `NULL` to skip adjustment.
 #'
 #' @details
 #' A sample needs all parts observed and a positive parent total. Only
@@ -227,6 +228,18 @@ gly_motif_redistribution <- function(
       "Invalid motif part annotations. Supply {.field {required}} in rowData."
     )
   }
+  if ("n_carriers" %in% names(rows)) {
+    checkmate::assert_integerish(
+      rows$n_carriers,
+      lower = 0L,
+      any.missing = FALSE
+    )
+    if (any(x[rows$n_carriers == 0L, , drop = FALSE] > 0, na.rm = TRUE)) {
+      cli::cli_abort(
+        "A part without structural carriers cannot have positive abundance."
+      )
+    }
+  }
   rows$.variable <- rownames(x)
   if (is.null(reference)) {
     if (!"reference" %in% SummarizedExperiment::assayNames(exp)) {
@@ -314,7 +327,8 @@ gly_motif_redistribution <- function(
   shares <- sweep(observed, 2, total[i], "/")
   active <- rowSums(observed > 0) > 0
   logs <- .motif_log_parts(observed[active, , drop = FALSE], zero_fraction)
-  fit <- .test_redistribution(logs, groups[i], paired, permutations)
+  balances <- .motif_balances(logs)
+  fit <- .test_redistribution(logs, groups[i], paired, permutations, balances)
 
   by_group <- vapply(
     levels(groups),
@@ -339,9 +353,13 @@ gly_motif_redistribution <- function(
   contexts$shift_pp <- 100 * as.numeric(shift)
 
   log_own <- .positive_log_ratio(own, reference)
-  j <- .motif_indices(is.finite(log_own), groups, design)
   leaf <- nrow(x) == 1L ||
     ("n_carriers" %in% names(rows) && all(rows$n_carriers[!rows$own] == 0L))
+  j <- if (leaf) {
+    integer()
+  } else {
+    .motif_indices(is.finite(log_own), groups, design)
+  }
   residual <- if (leaf) {
     .motif_failed("no_children")
   } else if (!anyNA(own) && all(own == 0) && any(usable)) {
@@ -385,11 +403,6 @@ gly_motif_redistribution <- function(
     log2_marginal = unname(.positive_log_ratio(total, reference)),
     log2_residual = unname(log_own)
   )
-  balances <- if (nrow(logs) >= 2L) {
-    sweep(logs[-1, , drop = FALSE], 2, logs[1, ], "-")
-  } else {
-    logs[integer(), , drop = FALSE]
-  }
   raw <- list(
     samples = samples,
     shares = shares,
