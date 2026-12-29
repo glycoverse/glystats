@@ -2,17 +2,22 @@
 
 ## glystats (development version)
 
+- New
+  [`gly_motif_redistribution()`](https://glycoverse.github.io/glystats/dev/reference/gly_motif_redistribution.md)
+  tests how parent motifs redistribute across mutually exclusive
+  contexts and reports share shifts and separately adjusted residual
+  tests. (#42)
+
 ## glystats 0.16.0
 
 ### Breaking changes
 
 - Statistical analyses and
   [`filter_sig_vars()`](https://glycoverse.github.io/glystats/dev/reference/filter_sig_vars.md)
-  no longer accept
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  objects. Pass a `SummarizedExperiment`, `GlycomicSE`, or
-  `GlycoproteomicSE`. Use `.variable` and `.sample` for feature and
-  sample IDs in new results. (#41)
+  no longer accept `glyexp::experiment()` objects. Pass a
+  `SummarizedExperiment`, `GlycomicSE`, or `GlycoproteomicSE`. Use
+  `.variable` and `.sample` for feature and sample IDs in new results.
+  (#41)
 
 ### New features
 
@@ -365,18 +370,16 @@
 ## glystats 0.11.1
 
 - Statistical analysis functions now recognize legacy
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  and current `SummarizedExperiment` containers consistently across
-  supported `glyexp` versions.
+  `glyexp::experiment()` and current `SummarizedExperiment` containers
+  consistently across supported `glyexp` versions.
 
 ## glystats 0.11.0
 
 ### Breaking changes
 
 - All `gly_*_()` matrix and vector interfaces are removed. Use the
-  corresponding `gly_*()` function with a
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  or `SummarizedExperiment` object instead. (#12)
+  corresponding `gly_*()` function with a `glyexp::experiment()` or
+  `SummarizedExperiment` object instead. (#12)
 - `gly_enrich_go()`, `gly_enrich_kegg()`, `gly_enrich_reactome()`,
   `gly_enrich_wikipathways()`, `gly_enrich_do()`, `gly_enrich_ncg()`,
   and `gly_enrich_dgn()` are removed. These functions were deprecated in
@@ -388,8 +391,7 @@
 - All `gly_*()` analysis functions and
   [`filter_sig_vars()`](https://glycoverse.github.io/glystats/dev/reference/filter_sig_vars.md)
   now accept `SummarizedExperiment` objects in addition to
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  objects. (#14)
+  `glyexp::experiment()` objects. (#14)
 
 ## glystats 0.10.1
 
@@ -574,9 +576,7 @@
 ### Minor improvements and bug fixes
 
 - The `universe` argument of `gly_enrich_go()`, `gly_enrich_kegg()`, and
-  `gly_enrich_reactome()` accepts a
-  [`glyexp::experiment()`](https://glycoverse.github.io/glyexp/reference/experiment.html)
-  object now.
+  `gly_enrich_reactome()` accepts a `glyexp::experiment()` object now.
 - Optimize message output of
   [`gly_limma()`](https://glycoverse.github.io/glystats/dev/reference/gly_limma.md).
 - The columns from sample information or variable information are joined

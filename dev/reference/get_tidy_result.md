@@ -70,17 +70,13 @@ exp <- auto_clean(real_experiment) |>
 #> 
 #> ── Aggregating data ──
 #> 
+#> ℹ Aggregation dropped the following `rowData` columns: peptide and
+#>   peptide_site.
 #> ✔ Aggregation completed.
-#> 
-#> ── Normalizing data again ──
-#> 
-#> ℹ Normalization method: `normalize_median()`
-#> ℹ Reason: default for "glycoproteomics".
-#> ✔ Normalization completed.
 #> 
 #> ── Correcting batch effects ──
 #> 
-#> ℹ Batch column batch not found in sample_info. Skipping batch correction.
+#> ℹ Batch column batch not found in `colData()`. Skipping batch correction.
 #> ✔ Batch correction completed.
 
 # Using a pipe

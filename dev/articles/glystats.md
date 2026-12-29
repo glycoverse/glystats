@@ -270,20 +270,20 @@ exp |>
 #> ℹ Number of groups: 4
 #> ℹ Groups: "C", "H", "M", and "Y"
 #> ℹ Pairwise comparisons will be performed, with levels coming first as reference groups.
-#> # A tibble: 58 × 15
+#> # A tibble: 42 × 15
 #>    .variable   protein glycan_composition protein_site gene  protein_group term 
 #>    <chr>       <chr>   <comp>                    <int> <chr> <chr>         <chr>
 #>  1 P04196-344… P04196  Hex(5)HexNAc(4)Ne…          344 HRG   P04196        group
 #>  2 P04196-344… P04196  Hex(5)HexNAc(4)             344 HRG   P04196        group
-#>  3 P10909-291… P10909  Hex(6)HexNAc(5)             291 CLU   P10909        group
-#>  4 P04196-344… P04196  Hex(5)HexNAc(4)Ne…          344 HRG   P04196        group
-#>  5 P04196-345… P04196  Hex(5)HexNAc(4)             345 HRG   P04196        group
-#>  6 P04196-344… P04196  Hex(5)HexNAc(4)dH…          344 HRG   P04196        group
-#>  7 P04196-344… P04196  Hex(4)HexNAc(3)             344 HRG   P04196        group
-#>  8 P10909-291… P10909  Hex(5)HexNAc(4)             291 CLU   P10909        group
-#>  9 P04196-344… P04196  Hex(5)HexNAc(4)dH…          344 HRG   P04196        group
-#> 10 P13671-855… P13671  Hex(5)HexNAc(4)dH…          855 C6    P13671        group
-#> # ℹ 48 more rows
+#>  3 P04196-344… P04196  Hex(5)HexNAc(4)Ne…          344 HRG   P04196        group
+#>  4 P04196-345… P04196  Hex(5)HexNAc(4)             345 HRG   P04196        group
+#>  5 P04196-344… P04196  Hex(5)HexNAc(4)dH…          344 HRG   P04196        group
+#>  6 P04196-344… P04196  Hex(4)HexNAc(3)             344 HRG   P04196        group
+#>  7 P10909-291… P10909  Hex(5)HexNAc(4)             291 CLU   P10909        group
+#>  8 P04196-344… P04196  Hex(5)HexNAc(4)dH…          344 HRG   P04196        group
+#>  9 P13671-855… P13671  Hex(5)HexNAc(4)dH…          855 C6    P13671        group
+#> 10 P04196-344… P04196  Hex(4)HexNAc(3)dH…          344 HRG   P04196        group
+#> # ℹ 32 more rows
 #> # ℹ 8 more variables: df <dbl>, sumsq <dbl>, meansq <dbl>, statistic <dbl>,
 #> #   p_val <dbl>, p_adj <dbl>, effect_size <dbl>, post_hoc <chr>
 ```
@@ -306,7 +306,7 @@ sam$thresholds
 #> # A tibble: 1 × 7
 #>   delta cutoff_lower cutoff_upper n_called expected_false    p0    fdr
 #>   <dbl>        <dbl>        <dbl>    <int>          <dbl> <dbl>  <dbl>
-#> 1     1         -Inf         1.89        2            0.1 0.644 0.0322
+#> 1     1         -Inf         2.00        2            0.1 0.581 0.0291
 get_tidy_result(sam) |>
   filter(called) |>
   select(.variable, d, p_val, q_value) |>
@@ -314,8 +314,8 @@ get_tidy_result(sam) |>
 #> # A tibble: 2 × 4
 #>   .variable                              d    p_val q_value
 #>   <chr>                              <dbl>    <dbl>   <dbl>
-#> 1 P04196-344-Hex(5)HexNAc(4)NeuAc(2)  2.27 0.000444  0.0644
-#> 2 P00734-121-Hex(5)HexNAc(4)          1.89 0.000889  0.0644
+#> 1 P04196-344-Hex(5)HexNAc(4)NeuAc(2)  2.30 0.000444  0.0581
+#> 2 P00734-121-Hex(5)HexNAc(4)          2.00 0.000889  0.0581
 ```
 
 Here `delta = 1` calls features whose scores reach the corresponding
@@ -344,20 +344,20 @@ ebam$thresholds
 #> # A tibble: 1 × 6
 #>   posterior_threshold cutoff_lower cutoff_upper n_called    p0    fdr
 #>                 <dbl>        <dbl>        <dbl>    <int> <dbl>  <dbl>
-#> 1                 0.9         -Inf         2.12       15 0.622 0.0518
+#> 1                 0.9         -Inf         1.81       23 0.514 0.0491
 get_tidy_result(ebam) |>
   filter(called) |>
   select(.variable, z, posterior, local_fdr) |>
   head()
 #> # A tibble: 6 × 4
-#>   .variable                                     z posterior local_fdr
-#>   <chr>                                     <dbl>     <dbl>     <dbl>
-#> 1 P04196-344-Hex(5)HexNAc(4)NeuAc(1)         4.32     0.965    0.0347
-#> 2 P04196-344-Hex(5)HexNAc(4)                 2.12     0.906    0.0936
-#> 3 P04196-344-Hex(5)HexNAc(4)NeuAc(2)         5.66     0.949    0.0514
-#> 4 P04196-344-Hex(5)HexNAc(4)dHex(2)          3.46     0.964    0.0360
-#> 5 P04196-344-Hex(4)HexNAc(3)                 3.22     0.961    0.0389
-#> 6 P04196-344-Hex(5)HexNAc(4)dHex(1)NeuAc(2)  3.59     0.965    0.0350
+#>   .variable                              z posterior local_fdr
+#>   <chr>                              <dbl>     <dbl>     <dbl>
+#> 1 P04196-344-Hex(5)HexNAc(4)NeuAc(1)  4.35     0.971    0.0293
+#> 2 P04196-344-Hex(5)HexNAc(4)          2.33     0.943    0.0573
+#> 3 P04196-344-Hex(5)HexNAc(4)NeuAc(2)  5.91     0.960    0.0400
+#> 4 P04196-345-Hex(5)HexNAc(4)          2.09     0.928    0.0716
+#> 5 P04196-344-Hex(5)HexNAc(4)dHex(2)   3.65     0.970    0.0303
+#> 6 P04196-344-Hex(4)HexNAc(3)          3.43     0.968    0.0318
 ```
 
 `posterior` estimates the probability of differential abundance for one
@@ -391,14 +391,14 @@ exp |>
   arrange(p_adj, desc(cor)) |>
   head()
 #> # A tibble: 6 × 7
-#>   .variable                         cor n_samples n_groups n_scores  p_val p_adj
-#>   <chr>                           <dbl>     <int>    <int>    <int>  <dbl> <dbl>
-#> 1 P01877-92-Hex(3)HexNAc(5)dHex(… 0.604        12        4        2 0.0376 0.790
-#> 2 P43652-109-Hex(5)HexNAc(4)NeuA… 0.595        12        4        2 0.0415 0.790
-#> 3 P10909-291-Hex(3)HexNAc(8)      0.575        12        4        2 0.0503 0.790
-#> 4 P10909-291-Hex(6)HexNAc(6)NeuA… 0.567        12        4        2 0.0543 0.790
-#> 5 P04196-344-Hex(6)HexNAc(5)dHex… 0.553        12        4        2 0.0620 0.790
-#> 6 O75882-1082-Hex(6)HexNAc(4)dHe… 0.543        12        4        2 0.0680 0.790
+#>   .variable                        cor n_samples n_groups n_scores   p_val p_adj
+#>   <chr>                          <dbl>     <int>    <int>    <int>   <dbl> <dbl>
+#> 1 P10909-291-Hex(3)HexNAc(8)     0.749        12        4        2 0.00501 0.595
+#> 2 P43652-109-Hex(5)HexNAc(4)Neu… 0.705        12        4        2 0.0105  0.595
+#> 3 P10909-291-Hex(5)HexNAc(5)Neu… 0.648        12        4        2 0.0226  0.595
+#> 4 P01871-46-Hex(4)HexNAc(5)dHex… 0.635        12        4        2 0.0264  0.595
+#> 5 P01861-177-Hex(7)HexNAc(5)dHe… 0.629        12        4        2 0.0284  0.595
+#> 6 P01877-92-Hex(3)HexNAc(4)dHex… 0.609        12        4        2 0.0355  0.595
 ```
 
 The sample and group counts show how much of the template each glycoform

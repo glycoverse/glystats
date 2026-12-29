@@ -232,6 +232,8 @@ named unique inputs; plotting consumers require adaptation.
   : Linear Models for Differential Expression Analysis using limma
 - [`gly_linear_model()`](https://glycoverse.github.io/glystats/dev/reference/gly_linear_model.md)
   : Formula-based Linear Models
+- [`gly_motif_redistribution()`](https://glycoverse.github.io/glystats/dev/reference/gly_motif_redistribution.md)
+  : Test changes in the allocation of motif occurrences
 - [`gly_oplsda()`](https://glycoverse.github.io/glystats/dev/reference/gly_oplsda.md)
   : Orthogonal Partial Least Squares Discriminant Analysis (OPLS-DA)
 - [`gly_pattern_hunter()`](https://glycoverse.github.io/glystats/dev/reference/gly_pattern_hunter.md)
