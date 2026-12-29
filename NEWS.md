@@ -1,5 +1,6 @@
 # glystats (development version)
 
+* New `gly_motif_redistribution()` tests how parent motifs redistribute across mutually exclusive contexts and reports share shifts and separately adjusted residual tests.
 # glystats 0.16.0
 
 ## Breaking changes
